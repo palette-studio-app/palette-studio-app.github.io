@@ -1,27 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Palette Studio — Color palette generator</title>
-  <meta name="description" content="Generate harmonious color palettes, lock the colors you like, check WCAG contrast, and copy CSS or JSON. Free, offline, no signup." />
+  <title>Palette Studio — Pro color toolkit</title>
+  <meta name="description" content="Generate harmonious palettes, edit every color, check contrast and color-blind safety, preview them in a real UI, and export to CSS, SCSS, Tailwind, SVG or PNG. Free and offline." />
   <meta name="theme-color" content="#0b0d11" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f7cff'/%3E%3Ccircle cx='12' cy='13' r='4' fill='%23ffd28a'/%3E%3Ccircle cx='20' cy='19' r='4' fill='%238affc1' fill-opacity='.9'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="wrap">
+  <div class="app">
     <header class="topbar">
       <div class="brand">
         <span class="logo" aria-hidden="true"></span>
-        <div>
+        <div class="brand-text">
           <h1>Palette Studio</h1>
-          <p>Harmonious palettes with real contrast checks.</p>
+          <p>Pro color toolkit for designers</p>
         </div>
       </div>
+
       <div class="top-actions">
-        <button id="share" class="btn ghost" type="button">Share link</button>
-        <button id="save" class="btn" type="button">Save palette</button>
+        <button id="themeBtn" class="icon-btn" type="button" title="Toggle light theme" aria-label="Toggle light theme">
+          <svg id="themeIcon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+        <button id="helpBtn" class="icon-btn" type="button" title="Keyboard shortcuts" aria-label="Keyboard shortcuts">?</button>
+        <button id="importBtn" class="btn ghost" type="button">Import</button>
+        <button id="saveBtn" class="btn" type="button">Save</button>
+        <div class="menu-wrap">
+          <button id="exportBtn" class="btn ghost" type="button" aria-haspopup="true" aria-expanded="false">Export</button>
+          <div class="menu" id="exportMenu" hidden role="menu">
+            <button type="button" role="menuitem" data-export="css">Copy CSS variables</button>
+            <button type="button" role="menuitem" data-export="scss">Copy SCSS variables</button>
+            <button type="button" role="menuitem" data-export="tailwind">Copy Tailwind config</button>
+            <button type="button" role="menuitem" data-export="json">Copy JSON</button>
+            <button type="button" role="menuitem" data-export="list">Copy hex list</button>
+            <div class="menu-sep"></div>
+            <button type="button" role="menuitem" data-export="svg">Download SVG</button>
+            <button type="button" role="menuitem" data-export="png">Download PNG</button>
+            <div class="menu-sep"></div>
+            <button type="button" role="menuitem" data-export="link">Copy share link</button>
+          </div>
+        </div>
+        <button id="shareBtn" class="btn ghost" type="button">Share</button>
       </div>
     </header>
 
@@ -43,76 +64,191 @@
           <option value="complementary">Complementary</option>
           <option value="split-complement">Split complement</option>
           <option value="tetradic">Tetradic</option>
+          <option value="square">Square</option>
           <option value="random">Random</option>
         </select>
       </div>
 
       <div class="field">
+        <label for="mood">Mood</label>
+        <select id="mood">
+          <option value="balanced">Balanced</option>
+          <option value="pastel">Pastel</option>
+          <option value="muted">Muted</option>
+          <option value="vivid">Vivid</option>
+          <option value="deep">Deep</option>
+          <option value="airy">Airy</option>
+        </select>
+      </div>
+
+      <div class="field">
         <label for="size">Colors <span id="sizeVal">5</span></label>
-        <input type="range" id="size" min="3" max="8" value="5" />
+        <input type="range" id="size" min="3" max="10" value="5" />
       </div>
 
-      <button id="generate" class="btn primary" type="button" title="New random palette (Space)">Generate <kbd>Space</kbd></button>
-    </section>
-
-    <section id="palette" class="palette" aria-label="Generated palette"></section>
-
-    <div class="export-row">
-      <span class="hint">Click a color to copy its hex &middot; lock a swatch to keep it while generating</span>
-      <div class="export-actions">
-        <button class="btn ghost small" id="copyCss" type="button">Copy CSS</button>
-        <button class="btn ghost small" id="copyJson" type="button">Copy JSON</button>
-        <button class="btn ghost small" id="copyList" type="button">Copy hex list</button>
-      </div>
-    </div>
-
-    <section class="grid">
-      <div class="panel">
-        <h2>Contrast check</h2>
-
-        <div class="contrast-controls">
-          <label class="mini">
-            <span>Text</span>
-            <span class="mini-control">
-              <input type="color" id="fgColor" value="#0b0d10" aria-label="Text color" />
-              <code id="fgHex">#0B0D10</code>
-            </span>
-          </label>
-
-          <button class="icon-btn" id="swapColors" type="button" title="Swap text and background" aria-label="Swap text and background colors">&harr;</button>
-
-          <label class="mini">
-            <span>Background</span>
-            <span class="mini-control">
-              <input type="color" id="bgColor" value="#ffffff" aria-label="Background color" />
-              <code id="bgHex">#FFFFFF</code>
-            </span>
-          </label>
-        </div>
-
-        <div class="score">
-          <strong id="ratio">&mdash;</strong>
-          <div class="badges" id="badges"></div>
-        </div>
-
-        <div class="preview" id="preview">
-          <p class="preview-lg">Large heading sample</p>
-          <p class="preview-sm">Normal body text &mdash; the quick brown fox jumps over the lazy dog.</p>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>Saved palettes</h2>
-        <div class="saved" id="saved"></div>
+      <div class="toolbar-actions">
+        <button id="undoBtn" class="icon-btn" type="button" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630;</button>
+        <button id="redoBtn" class="icon-btn" type="button" title="Redo (Ctrl+Shift+Z)" aria-label="Redo">&#8631;</button>
+        <button id="generate" class="btn primary" type="button" title="New random palette (Space)">Generate <kbd>Space</kbd></button>
       </div>
     </section>
 
-    <footer class="footer">Palettes stay in your browser. Nothing is uploaded.</footer>
+    <section class="stage">
+      <div class="palette" id="palette" aria-label="Color palette"></div>
+      <p class="stage-hint">Click a color to inspect &middot; drag to reorder &middot; lock to keep while generating</p>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="Tools">
+      <button class="tab is-active" data-view="inspect" role="tab" aria-selected="true">Inspect</button>
+      <button class="tab" data-view="contrast" role="tab" aria-selected="false">Contrast</button>
+      <button class="tab" data-view="vision" role="tab" aria-selected="false">Color vision</button>
+      <button class="tab" data-view="preview" role="tab" aria-selected="false">Preview</button>
+      <button class="tab" data-view="saved" role="tab" aria-selected="false">Saved <span class="count" id="savedCount">0</span></button>
+    </nav>
+
+    <section class="view" id="view-inspect" role="tabpanel">
+      <div class="inspect-grid">
+        <div class="panel color-panel">
+          <div class="big-swatch" id="inspBlock">
+            <span class="big-name" id="inspName">&mdash;</span>
+            <strong class="big-hex" id="inspHex">#000000</strong>
+          </div>
+          <div class="copy-row" id="copyRow">
+            <button type="button" data-copy="hex">HEX</button>
+            <button type="button" data-copy="rgb">RGB</button>
+            <button type="button" data-copy="hsl">HSL</button>
+            <button type="button" data-copy="oklch">OKLCH</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Edit color</h2>
+          <label class="text-field" for="hexInput">Hex value
+            <input id="hexInput" type="text" maxlength="7" spellcheck="false" autocomplete="off" />
+          </label>
+
+          <div class="slider-row">
+            <label for="hueSlider">Hue</label>
+            <input type="range" id="hueSlider" min="0" max="360" step="1" />
+            <output id="hueOut">0</output>
+          </div>
+          <div class="slider-row">
+            <label for="satSlider">Saturation</label>
+            <input type="range" id="satSlider" min="0" max="100" step="1" />
+            <output id="satOut">0</output>
+          </div>
+          <div class="slider-row">
+            <label for="lightSlider">Lightness</label>
+            <input type="range" id="lightSlider" min="0" max="100" step="1" />
+            <output id="lightOut">0</output>
+          </div>
+
+          <div class="btn-row">
+            <button id="lockSel" class="btn ghost small" type="button" aria-pressed="false">Lock color</button>
+            <button id="baseSel" class="btn ghost small" type="button">Use as base</button>
+            <button id="resetSel" class="btn ghost small" type="button">Shuffle color</button>
+          </div>
+        </div>
+
+        <div class="panel shades-panel">
+          <h2>Shades &amp; tints</h2>
+          <div class="shades" id="shades"></div>
+          <p class="note">Click a step to apply it to the selected color.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-contrast" role="tabpanel" hidden>
+      <div class="contrast-grid">
+        <div class="panel">
+          <h2>Contrast checker</h2>
+          <div class="control-row">
+            <label class="mini">
+              <span>Text</span>
+              <span class="mini-control">
+                <input type="color" id="fgColor" value="#0b0d10" aria-label="Text color" />
+                <code id="fgHex">#0B0D10</code>
+              </span>
+            </label>
+            <button class="icon-btn" id="swapColors" type="button" title="Swap text and background" aria-label="Swap text and background">&harr;</button>
+            <label class="mini">
+              <span>Background</span>
+              <span class="mini-control">
+                <input type="color" id="bgColor" value="#ffffff" aria-label="Background color" />
+                <code id="bgHex">#FFFFFF</code>
+              </span>
+            </label>
+          </div>
+
+          <div class="score-row">
+            <strong id="ratio">&mdash;</strong>
+            <div class="badges" id="badges"></div>
+            <button id="fixBtn" class="btn ghost small" type="button">Fix to AA</button>
+          </div>
+
+          <div class="contrast-preview" id="preview">
+            <p class="pv-lg">Large heading sample</p>
+            <p class="pv-sm">Normal body text &mdash; the quick brown fox jumps over the lazy dog.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Palette contrast matrix</h2>
+          <p class="note">Text color against background. Click a cell to load it into the checker.</p>
+          <div class="matrix" id="matrix"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-vision" role="tabpanel" hidden>
+      <div class="panel">
+        <h2>Color vision deficiency</h2>
+        <p class="note">Roughly 1 in 12 men has some form of color vision deficiency. Make sure your palette still separates under each type.</p>
+        <div class="vision" id="vision"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-preview" role="tabpanel" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Live UI preview</h2>
+          <button id="previewTheme" class="btn ghost small" type="button">Dark preview</button>
+        </div>
+        <div id="mock" class="mock"></div>
+      </div>
+    </section>
+
+    <section class="view" id="view-saved" role="tabpanel" hidden>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Saved palettes</h2>
+          <button id="backupBtn" class="btn ghost small" type="button">Export backup</button>
+        </div>
+        <div id="savedList" class="saved"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Everything runs in your browser &mdash; palettes never leave the device.
+    </footer>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal-head">
+        <h2 id="modalTitle"></h2>
+        <button class="icon-btn" type="button" data-close aria-label="Close">&times;</button>
+      </header>
+      <div class="modal-body" id="modalBody"></div>
+      <footer class="modal-foot" id="modalFoot"></footer>
+    </div>
+  </div>
+
   <script src="color.js"></script>
+  <script src="palette.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
