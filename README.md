@@ -2,7 +2,7 @@
 
 A small, dependency-free color palette generator. Pick a base color, choose a harmony, lock the swatches you like, and export the result as CSS, JSON, or a hex list. Every palette is checked for WCAG contrast, and nothing leaves the browser.
 
-**Live:** https://deep1405.github.io/palette-studio/
+**Live:** https://palette-studio-app.github.io/
 
 No dependencies · no build step · MIT licensed. Everything runs in the browser.
 
