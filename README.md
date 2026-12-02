@@ -4,6 +4,8 @@ A small, dependency-free color palette generator. Pick a base color, choose a ha
 
 **Live:** https://deep1405.github.io/palette-studio/
 
+No dependencies · no build step · MIT licensed. Everything runs in the browser.
+
 ## Features
 
 - Palettes generated in OKLCH, so lightness and hue step evenly (no muddy HSL ramps)
