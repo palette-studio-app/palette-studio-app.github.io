@@ -259,9 +259,9 @@ function mountAI(root) {
       <div class="tool-stack">
         <div class="panel">
           <div class="panel-head"><h2>Describe your palette</h2></div>
-          <label class="field"><label for="aiPrompt">Brand, mood or scene</label>
+          <div class="field"><label for="aiPrompt">Brand, mood or scene</label>
             <textarea class="textarea" id="aiPrompt" rows="4" placeholder="e.g. calm coastal spa with soft sand tones">calm coastal spa with soft sand tones</textarea>
-          </label>
+          </div>
           <div class="pill-group" data-examples style="margin-top:10px"></div>
           <button class="btn btn-primary btn-block" data-run style="margin-top:12px">${icon("sparkles")} Suggest a palette</button>
           <p class="note" style="margin-top:10px">${icon("info")} Offline rule-based engine. Your words map to hue families, mood and harmony — not a hosted generative model. Nothing is uploaded.</p>
@@ -501,9 +501,9 @@ function mountTextPalette(root) {
   root.innerHTML = `
     <div class="split">
       <div class="panel tool-stack">
-        <label class="field"><label for="tpText">Your text</label>
+        <div class="field"><label for="tpText">Your text</label>
           <textarea class="textarea" id="tpText" rows="4" maxlength="180" placeholder="Brand name, sentence or tagline">Palette Studio</textarea>
-        </label>
+        </div>
         <div data-count></div>
         <button class="btn btn-primary" data-run>${icon("wand")} Generate from text</button>
         <p class="note">The same text always produces the same palette. The generator hashes the characters, then maps the hash to a hue, chroma and lightness spread.</p>

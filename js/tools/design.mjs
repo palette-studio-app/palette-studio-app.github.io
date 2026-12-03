@@ -171,7 +171,7 @@ function mountTailwind(root) {
     <div class="split">
       <div class="panel tool-stack">
         <div data-brand></div>
-        <label class="field"><label for="twName">Color name</label><input class="input" id="twName" value="brand" data-name /></label>
+        <div class="field"><label for="twName">Color name</label><input class="input" id="twName" value="brand" data-name /></div>
         <button class="btn btn-primary" data-run>${icon("wind")} Generate scale</button>
         <p class="note">Steps are generated in OKLCH for even perceived lightness. Copy the v3 config or the v4 <code>@theme</code> block.</p>
       </div>
@@ -231,10 +231,10 @@ function mountCssVars(root) {
   root.innerHTML = `
     <div class="split">
       <div class="panel tool-stack">
-        <label class="field"><label for="cvPalette">Palette (hex, comma separated)</label>
-          <input class="input mono" id="cvPalette" data-colors /></label>
-        <label class="field"><label for="cvPrefix">Variable prefix</label>
-          <input class="input mono" id="cvPrefix" value="color" data-prefix /></label>
+        <div class="field"><label for="cvPalette">Palette (hex, comma separated)</label>
+          <input class="input mono" id="cvPalette" data-colors /></div>
+        <div class="field"><label for="cvPrefix">Variable prefix</label>
+          <input class="input mono" id="cvPrefix" value="color" data-prefix /></div>
         <button class="btn btn-primary" data-run>${icon("code")} Generate variables</button>
         <p class="note">Semantic names map palette colors to primary, secondary, accent, surface, text, muted and border roles. Adjust the hex list to match your brand.</p>
       </div>
@@ -351,7 +351,7 @@ function mountFonts(root) {
     <div class="tool-stack">
       <div class="panel">
         <div class="font-controls">
-          <label class="field"><label for="ftText">Preview text</label><input class="input" id="ftText" value="The quick brown fox jumps over the lazy dog" maxlength="100" /></label>
+          <div class="field"><label for="ftText">Preview text</label><input class="input" id="ftText" value="The quick brown fox jumps over the lazy dog" maxlength="100" /></div>
           <div data-size></div>
         </div>
         <div class="inline-between" style="margin-top:10px">

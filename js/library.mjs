@@ -410,4 +410,5 @@ async function importBackup(file) {
   }
 }
 
+mirror();
 render();

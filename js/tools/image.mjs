@@ -615,8 +615,8 @@ function mountResizer(root) {
         <div data-drop></div>
         <div class="panel tool-stack">
           <div class="form-grid two">
-            <label class="field"><label for="rzW">Width (px)</label><input class="input" id="rzW" type="number" min="1" max="8000" value="1200" data-w /></label>
-            <label class="field"><label for="rzH">Height (px)</label><input class="input" id="rzH" type="number" min="1" max="8000" value="800" data-h /></label>
+            <div class="field"><label for="rzW">Width (px)</label><input class="input" id="rzW" type="number" min="1" max="8000" value="1200" data-w /></div>
+            <div class="field"><label for="rzH">Height (px)</label><input class="input" id="rzH" type="number" min="1" max="8000" value="800" data-h /></div>
           </div>
           <label class="inline" style="font-size:0.8rem"><input type="checkbox" data-lock checked /> Lock aspect ratio</label>
           <div data-percent></div>

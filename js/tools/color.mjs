@@ -90,9 +90,9 @@ function mountConverter(root) {
   root.innerHTML = `
     <div class="split">
       <div class="panel tool-stack">
-        <label class="field"><label for="cvInput">Color in any format</label>
+        <div class="field"><label for="cvInput">Color in any format</label>
           <input class="input mono" id="cvInput" value="oklch(62% 0.22 274)" spellcheck="false" autocomplete="off" aria-describedby="cvHelp" />
-        </label>
+        </div>
         <p class="note" id="cvHelp">Try <code>#4F46E5</code>, <code>rgb(79 70 229)</code>, <code>hsl(243 75% 59%)</code>, <code>cmyk(66 69 0 10)</code>, <code>oklch(62% 0.22 274)</code>, <code>lab(45 40 -70)</code> or <code>hwb(243 31% 10%)</code>.</p>
         <div class="inline">
           <button class="btn btn-primary" data-convert>${icon("repeat")} Convert</button>
@@ -290,9 +290,9 @@ function mountNames(root) {
     <div class="split">
       <div class="panel tool-stack">
         <div data-base></div>
-        <label class="field"><label for="nmSearch">Or search the CSS color list</label>
+        <div class="field"><label for="nmSearch">Or search the CSS color list</label>
           <input class="input" id="nmSearch" type="search" placeholder="e.g. teal, tomato, rebeccapurple" />
-        </label>
+        </div>
         <p class="note">Ranking uses Euclidean distance in OKLab, which tracks perceived similarity better than raw RGB distance.</p>
         <div class="quick-colors" data-quick></div>
       </div>

@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { SITE, CATEGORIES, TOOLS, TOOL_BY_SLUG, relatedTools } from "../js/tool-meta.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const TODAY = new Date().toISOString().slice(0, 10);
+const BUILD_TIME = new Date().toISOString();
+const TODAY = BUILD_TIME.slice(0, 10);
 
 /* ---------- static data from the browser data file ---------- */
 const dataContext = { Math, console };
@@ -730,7 +731,7 @@ Sitemap: ${SITE.url}/sitemap.xml
     ...TOOLS.map((t) => `/tools/${t.slug}/`),
   ];
   const sw = `/* Palette Studio service worker — offline shell and tool pages. */
-const VERSION = "palette-studio-v1";
+const VERSION = "palette-studio-${BUILD_TIME}";
 const ASSETS = ${JSON.stringify(assets, null, 2)};
 
 self.addEventListener("install", (event) => {
