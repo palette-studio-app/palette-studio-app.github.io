@@ -154,6 +154,18 @@ for (const tool of TOOLS) {
   check(mounted && ready, `${tool.slug}: mounted without an error state`);
   const fatal = holder.textContent.includes("This workspace could not start.");
   check(!fatal, `${tool.slug}: no fatal error panel`);
+  const unnamedButtons = Array.from(holder.querySelectorAll("button")).filter((b) => {
+    const name = b.textContent.trim() || b.getAttribute("aria-label") || b.getAttribute("title");
+    return !name;
+  });
+  check(unnamedButtons.length === 0, `${tool.slug}: every button has an accessible name`);
+  const unnamedFields = Array.from(holder.querySelectorAll("input:not([type=hidden]), select, textarea")).filter((el) => {
+    if (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title")) return false;
+    if (el.labels && el.labels.length) return false;
+    if (el.closest("label")) return false;
+    return true;
+  });
+  check(unnamedFields.length === 0, `${tool.slug}: every form field has a label — ${unnamedFields.map((el) => el.outerHTML.slice(0, 100)).join(" | ")}`);
   if (errors.length > startErrors) {
     failures.push(`${tool.slug}: runtime errors — ${errors.slice(startErrors).join(" | ")}`);
   }

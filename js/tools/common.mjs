@@ -60,10 +60,12 @@ export function sliderField(label, min, max, value, onInput, step = 1, suffix = 
   return { el: wrap, input, get: () => Number(input.value), set: (v) => { input.value = v; out.textContent = v + suffix; } };
 }
 
+let fieldSeq = 0;
 export function selectField(label, options, value, onChange) {
   const wrap = document.createElement("div");
   wrap.className = "field";
-  wrap.innerHTML = `<label>${S.esc(label)}</label><select class="select">${options.map(([v, t]) => `<option value="${v}"${v === value ? " selected" : ""}>${S.esc(t)}</option>`).join("")}</select>`;
+  const id = "sel-" + (++fieldSeq);
+  wrap.innerHTML = `<label for="${id}">${S.esc(label)}</label><select id="${id}" class="select">${options.map(([v, t]) => `<option value="${v}"${v === value ? " selected" : ""}>${S.esc(t)}</option>`).join("")}</select>`;
   const sel = $("select", wrap);
   sel.addEventListener("change", () => onChange(sel.value));
   return { el: wrap, get: () => sel.value, set: (v) => { sel.value = v; } };
@@ -275,7 +277,7 @@ export function paletteEditor(initial, opts = {}) {
 export function fileDrop(opts = {}) {
   const wrap = document.createElement("div");
   wrap.className = "dropzone";
-  wrap.innerHTML = `${icon("upload")}<strong>${S.esc(opts.title || "Drop an image or click to upload")}</strong><span>${S.esc(opts.hint || "PNG, JPEG, WebP, GIF or AVIF · processed locally")}</span><input type="file" accept="${opts.accept || "image/*"}" ${opts.multiple ? "multiple" : ""} hidden />`;
+  wrap.innerHTML = `${icon("upload")}<strong>${S.esc(opts.title || "Drop an image or click to upload")}</strong><span>${S.esc(opts.hint || "PNG, JPEG, WebP, GIF or AVIF · processed locally")}</span><input type="file" accept="${opts.accept || "image/*"}" ${opts.multiple ? "multiple" : ""} aria-label="${S.esc(opts.title || "Upload an image")}" hidden />`;
   const input = $("input", wrap);
   wrap.addEventListener("click", () => input.click());
   wrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });

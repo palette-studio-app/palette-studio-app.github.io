@@ -268,7 +268,7 @@ function mountPaletteGradients(root) {
   src.append(savedSel.el);
   const input = document.createElement("div");
   input.className = "field";
-  input.innerHTML = `<label>Colors (hex, comma separated)</label><input class="input mono" value="${colors.join(", ")}" data-hexlist />`;
+  input.innerHTML = `<label for="gpHexList">Colors (hex, comma separated)</label><input class="input mono" id="gpHexList" value="${colors.join(", ")}" data-hexlist />`;
   src.append(input);
   $("[data-hexlist]", root).addEventListener("change", (e) => {
     const parsed = S.parsePalette(e.target.value);

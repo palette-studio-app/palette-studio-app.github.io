@@ -347,7 +347,7 @@ function mountSvgRecolor(root) {
           <div class="inline-between" style="margin-bottom:8px"><span class="label">SVG source</span>
             <label class="btn btn-sm" style="cursor:pointer">${icon("upload")} Upload<input type="file" accept=".svg,image/svg+xml" hidden data-file /></label>
           </div>
-          <textarea class="textarea" rows="8" data-source spellcheck="false" placeholder="&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;…&lt;/svg&gt;"></textarea>
+          <textarea class="textarea" rows="8" data-source spellcheck="false" aria-label="SVG source" placeholder="&lt;svg viewBox=&quot;0 0 24 24&quot;&gt;…&lt;/svg&gt;"></textarea>
           <p class="note">Scripts, event handlers, foreignObject and external use references are stripped before preview.</p>
         </div>
         <div class="panel tool-stack">
