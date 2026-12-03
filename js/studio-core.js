@@ -601,7 +601,7 @@
     return parts.join("\n");
   }
 
-  function palettePng(colors, name, w, h) {
+  function paletteRaster(colors, name, w, h, type, quality) {
     w = w || 1200; h = h || 630;
     return new Promise(function (resolve, reject) {
       try {
@@ -618,10 +618,11 @@
         ctx.fillStyle = textOn(colors[0] || "#000000");
         ctx.font = "700 22px system-ui, sans-serif";
         ctx.fillText((name || "Palette Studio").slice(0, 48), 24, 44);
-        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("Canvas export failed")); }, "image/png");
+        canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("Canvas export failed")); }, type || "image/png", quality);
       } catch (e) { reject(e); }
     });
   }
+  function palettePng(colors, name, w, h) { return paletteRaster(colors, name, w, h, "image/png"); }
 
   /* Minimal valid PDF writer: palette bands + hex labels. */
   function palettePdf(colors, name, wPt, hPt) {
@@ -721,6 +722,8 @@
       case "pdf": return { kind: "text", mode: "download", filename: file + ".pdf", mime: "application/pdf", data: palettePdf(colors, name) };
       case "ase": return { kind: "blob", mode: "download", filename: file + ".ase", mime: "application/octet-stream", data: new Blob([paletteAse(colors, name)], { type: "application/octet-stream" }) };
       case "png": return { kind: "blob", mode: "download", filename: file + ".png", mime: "image/png", data: palettePng(colors, name, meta.w, meta.h) };
+      case "jpeg": case "jpg": return { kind: "blob", mode: "download", filename: file + ".jpg", mime: "image/jpeg", data: paletteRaster(colors, name, meta.w, meta.h, "image/jpeg", 0.94) };
+      case "webp": return { kind: "blob", mode: "download", filename: file + ".webp", mime: "image/webp", data: paletteRaster(colors, name, meta.w, meta.h, "image/webp", 0.94) };
       case "url": return { kind: "text", mode: "copy", data: shareUrl(colors, meta.base) };
       case "embed": return { kind: "text", mode: "copy", data: codeEmbed(colors, name) };
       case "list": return { kind: "text", mode: "copy", data: colors.map(function (c) { return c.toUpperCase(); }).join(", ") };
@@ -757,7 +760,7 @@
     codeTailwindV3: codeTailwindV3, codeTailwindV4: codeTailwindV4,
     codeAndroid: codeAndroid, codeFlutter: codeFlutter, codeSwift: codeSwift, codeEmbed: codeEmbed,
     scaleFrom: scaleFrom, TW_STEPS: TW_STEPS,
-    paletteSvg: paletteSvg, palettePng: palettePng, palettePdf: palettePdf, paletteAse: paletteAse,
+    paletteSvg: paletteSvg, palettePng: palettePng, paletteRaster: paletteRaster, palettePdf: palettePdf, paletteAse: paletteAse,
     shareUrl: shareUrl, readShareHash: readShareHash,
     buildExport: buildExport,
     NAMED: NAMED,

@@ -145,7 +145,7 @@ const EXPORT_ITEMS = [
     ["android", "Android XML"], ["flutter", "Flutter"], ["swift", "SwiftUI"],
   ]],
   ["file-image", "Download image", [
-    ["svg", "SVG palette card"], ["png", "PNG palette card"], ["pdf", "PDF"], ["ase", "Adobe ASE swatches"],
+    ["svg", "SVG palette card"], ["png", "PNG palette card"], ["jpeg", "JPEG palette card"], ["webp", "WebP palette card"], ["pdf", "PDF"], ["ase", "Adobe ASE swatches"],
   ]],
   ["link", "Share", [
     ["url", "Copy share link"], ["embed", "Copy embed code"],

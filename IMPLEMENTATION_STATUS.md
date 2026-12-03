@@ -37,11 +37,11 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Every rendered button has an accessible name; every form field has a label, aria-label or wrapping label.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
-`node scripts/interactions.mjs` — **71 assertions**, all passing:
+`node scripts/interactions.mjs` — **73 assertions**, all passing:
 
 - HEX/RGB/HSL/CMYK/OKLCH parsing, invalid-input rejection, black/white 21:1 contrast, AAA result and CVD output.
 - Harmony generation returns the requested count of distinct, valid hex colors.
-- 16 export formats return a payload; PNG and ASE return blobs; CSS/Tailwind/share URLs contain expected tokens.
+- 16 text/code export formats return a payload; PNG, JPEG, WebP and ASE return blobs; CSS/Tailwind/share URLs contain expected tokens.
 - Global search opens, filters and closes; theme toggle changes theme.
 - Generator mounts 5 swatches, regenerates a different palette, exposes remove controls and undoes.
 - Contrast checker updates when a color changes and rejects nothing silently.
