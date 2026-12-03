@@ -27,7 +27,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ### Automated
 
-`node scripts/smoke.mjs` — **708 assertions**, all passing:
+`node scripts/smoke.mjs` — **711 assertions**, all passing:
 
 - Homepage has title, canonical, JSON-LD, tool grid and at least 40 tool cards.
 - Every tool page exists, has the correct H1, title, canonical, `toolRoot`, loader, JSON-LD, FAQ schema, known script order and static feature copy.
@@ -36,6 +36,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - All 40 workspaces mount in jsdom without the fatal error panel and without uncaught runtime errors.
 - Every rendered button has an accessible name; every form field has a label, aria-label or wrapping label.
 - Every inline icon carries explicit width/height attributes, so a missing or stale stylesheet cannot blow an icon up to fill its container.
+- The service worker revalidates pages, scripts and styles, deletes old cache versions and reloads a controlled page once after an update.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
 `node scripts/interactions.mjs` — **105 assertions**, all passing:

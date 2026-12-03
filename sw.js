@@ -1,5 +1,5 @@
 /* Palette Studio service worker — offline shell and tool pages. */
-const VERSION = "palette-studio-2026-12-03T17:47:32.597Z";
+const VERSION = "palette-studio-2026-12-03T17:51:17.700Z";
 const ASSETS = [
   "/",
   "/tools/",
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (event) => {
   const networkFirst = request.mode === "navigate" || request.destination === "script" || request.destination === "style";
   if (networkFirst) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));

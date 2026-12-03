@@ -759,7 +759,7 @@ self.addEventListener("fetch", (event) => {
   const networkFirst = request.mode === "navigate" || request.destination === "script" || request.destination === "style";
   if (networkFirst) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));
