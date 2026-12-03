@@ -1,0 +1,263 @@
+/* Interaction checks for core math, exports and representative tool widgets. */
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+const { JSDOM } = require("/data/user/0/ai.antigem/files/usr/tmp/palette-test/node_modules/jsdom");
+
+const failures = [];
+let assertions = 0;
+function check(condition, message) {
+  assertions++;
+  if (!condition) failures.push(message);
+}
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const dom = new JSDOM(`<!doctype html><html lang="en"><head><title>interactions</title></head><body><div id="toolRoot"></div></body></html>`, {
+  url: "https://palette-studio-app.github.io/tools/color-palette-generator/",
+  runScripts: "outside-only",
+  pretendToBeVisual: true,
+});
+const { window } = dom;
+const { document } = window;
+
+const gradientStub = { addColorStop() {} };
+const ctxStub = {
+  clearRect() {}, fillRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+  arc() {}, arcTo() {}, stroke() {}, fill() {}, fillText() {}, strokeText() {}, save() {}, restore() {}, clip() {}, drawImage() {},
+  putImageData() {}, set filter(v) {}, get filter() { return "none"; },
+  createLinearGradient() { return gradientStub; }, createRadialGradient() { return gradientStub; },
+  createPattern() { return null; }, measureText() { return { width: 0 }; },
+  getImageData(x, y, w, h) { return { data: new Uint8ClampedArray(Math.max(1, w * h * 4)), width: w, height: h }; },
+  set fillStyle(v) {}, get fillStyle() { return "#000"; }, set strokeStyle(v) {}, get strokeStyle() { return "#000"; },
+  set lineWidth(v) {}, get lineWidth() { return 1; }, set font(v) {}, get font() { return "16px sans-serif"; },
+  set imageSmoothingEnabled(v) {}, get imageSmoothingEnabled() { return true; },
+  set imageSmoothingQuality(v) {}, get imageSmoothingQuality() { return "low"; },
+  set textAlign(v) {}, get textAlign() { return "left"; }, set textBaseline(v) {}, get textBaseline() { return "alphabetic"; },
+};
+window.HTMLCanvasElement.prototype.getContext = () => ctxStub;
+window.HTMLCanvasElement.prototype.toDataURL = () => "data:image/png;base64,";
+window.HTMLCanvasElement.prototype.toBlob = (cb) => setTimeout(() => cb(new window.Blob(["x"], { type: "image/png" })), 0);
+window.URL.createObjectURL = () => "blob:mock";
+window.URL.revokeObjectURL = () => {};
+window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+window.scrollTo = () => {};
+window.prompt = () => "Test palette";
+window.confirm = () => true;
+window.alert = () => {};
+window.open = () => null;
+
+function setGlobal(key, value) {
+  try { Object.defineProperty(globalThis, key, { value, writable: true, configurable: true }); }
+  catch { globalThis[key] = value; }
+}
+setGlobal("window", window);
+setGlobal("document", document);
+setGlobal("navigator", window.navigator);
+setGlobal("localStorage", window.localStorage);
+setGlobal("location", window.location);
+setGlobal("history", window.history);
+setGlobal("matchMedia", window.matchMedia);
+setGlobal("getComputedStyle", window.getComputedStyle.bind(window));
+setGlobal("HTMLElement", window.HTMLElement);
+setGlobal("HTMLCanvasElement", window.HTMLCanvasElement);
+setGlobal("Node", window.Node);
+setGlobal("Event", window.Event);
+setGlobal("CustomEvent", window.CustomEvent);
+setGlobal("File", window.File);
+setGlobal("Blob", window.Blob);
+setGlobal("URL", window.URL);
+setGlobal("DOMParser", window.DOMParser);
+setGlobal("XMLSerializer", window.XMLSerializer);
+setGlobal("Image", window.Image);
+
+for (const script of ["color.js", "palette.js", "js/data.js", "js/studio-core.js"]) {
+  window.eval(fs.readFileSync(path.join(ROOT, script), "utf8"));
+}
+const CM = window.ColorMath;
+const S = window.Studio;
+
+/* ---------- math ---------- */
+check(S.hexToRgb255("#FF0000").r === 255, "hex to RGB red channel");
+const hsl = CM.hexToHsl("#FF0000");
+check(hsl.h === 0 && hsl.s === 100 && hsl.l === 50, "hex to HSL primary red");
+check(Math.abs(S.contrast("#000000", "#FFFFFF") - 21) < 0.05, "black/white contrast is 21:1");
+check(S.wcag("#000000", "#FFFFFF").aaa === true, "black/white passes AAA");
+check(/^#[0-9a-f]{6}$/i.test(CM.simulate("#FF0000", "deuteranopia")), "CVD simulation returns a hex color");
+const parsed = S.parseColor("oklch(62% 0.22 274)");
+check(Boolean(parsed && parsed.hex), "OKLCH parser returns a color");
+check(S.parseColor("not-a-color") === null, "invalid color is rejected");
+check(S.parseColor("rgb(79 70 229)").hex.toLowerCase() === "#4f46e5", "RGB parser");
+check(/^#[0-9a-f]{6}$/.test(S.parseColor("hsl(243 75% 59%)").hex.toLowerCase()), "HSL parser");
+check(/^#[0-9a-f]{6}$/.test(S.parseColor("cmyk(66 69 0 10)").hex.toLowerCase()), "CMYK parser");
+
+const generated = window.Palette.generate({ n: 7, mode: "triadic", mood: "vivid", hue: 30, chroma: 0.15 });
+check(generated.length === 7, "palette generator returns the requested size");
+check(generated.every((c) => /^#[0-9a-f]{6}$/i.test(c)), "generated palette is valid hex");
+check(new Set(generated).size >= 4, "generated palette has distinct colors");
+
+/* ---------- exports ---------- */
+const colors = ["#4F46E5", "#F59E0B", "#10B981", "#EC4899"];
+for (const format of ["css", "scss", "json", "js", "ts", "tailwind3", "tailwind4", "android", "flutter", "swift", "svg", "pdf", "list", "hex", "url", "embed"]) {
+  const payload = S.buildExport(colors, format, { name: "Test palette" });
+  const ok = payload && (payload.mode === "copy" || payload.mode === "download");
+  check(Boolean(ok), `export ${format} returns a payload`);
+}
+const png = S.buildExport(colors, "png", { name: "Test" });
+check(png && png.kind === "blob", "PNG export returns a blob payload");
+const ase = S.buildExport(colors, "ase", { name: "Test" });
+check(ase && ase.kind === "blob", "ASE export returns a blob payload");
+const css = S.buildExport(colors, "css").data;
+check(css.includes("--color-primary") || css.includes("--color-1"), "CSS export contains variables");
+check(S.codeTailwindV4(colors, "brand").includes("@theme"), "Tailwind v4 export uses @theme");
+check(S.shareUrl(colors, "https://example.com/tool").includes("#palette=4F46E5"), "share URL includes colors");
+
+/* ---------- shell: search, theme ---------- */
+const themeButton = document.createElement("button");
+themeButton.setAttribute("data-theme-toggle", "");
+document.body.append(themeButton);
+const shell = await import(pathToFileURL(path.join(ROOT, "js/shell.mjs")).href);
+const { StudioUI } = shell;
+check(Boolean(document.documentElement.getAttribute("data-theme")), "shell applies a theme");
+StudioUI.openSearch();
+const searchInput = document.getElementById("toolSearch");
+check(Boolean(searchInput), "search modal opens");
+searchInput.value = "contrast";
+searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
+check(document.querySelectorAll("#searchResults a").length >= 1, "search filters tools");
+StudioUI.closeSearch();
+check(document.getElementById("toolSearch").closest(".search-modal").hidden === true, "search closes");
+
+const themeBefore = document.documentElement.getAttribute("data-theme");
+document.querySelector("[data-theme-toggle]")?.dispatchEvent(new window.Event("click", { bubbles: true }));
+check(document.documentElement.getAttribute("data-theme") !== themeBefore, "theme toggle changes the theme");
+
+/* ---------- tool mounts and interactions ---------- */
+function freshRoot(id = "toolRoot") {
+  const holder = document.createElement("div");
+  const old = document.getElementById(id);
+  if (old) old.replaceWith(holder);
+  else document.body.append(holder);
+  holder.id = id;
+  return holder;
+}
+function dispatch(el, type, options = {}) {
+  el.dispatchEvent(new window.Event(type, { bubbles: true, ...options }));
+}
+function setInput(el, value, type = "input") {
+  el.value = value;
+  dispatch(el, type);
+}
+
+const paletteModule = await import(pathToFileURL(path.join(ROOT, "js/tools/palette.mjs")).href);
+let root = freshRoot();
+paletteModule.tools["color-palette-generator"].mount(root);
+check(root.querySelectorAll(".pbar").length === 5, "generator mounts a five-color palette");
+const before = Array.from(root.querySelectorAll(".pbar .hex")).map((b) => b.textContent).join(",");
+root.querySelector("[data-generate]").dispatchEvent(new window.Event("click", { bubbles: true }));
+const after = Array.from(root.querySelectorAll(".pbar .hex")).map((b) => b.textContent).join(",");
+check(before !== after, "generate button changes the palette");
+check(root.querySelectorAll(".pbar .remove").length === 5, "each swatch has a remove control");
+root.querySelector("[data-undo]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll(".pbar").length === 5, "undo restores a palette");
+
+const colorModule = await import(pathToFileURL(path.join(ROOT, "js/tools/color.mjs")).href);
+root = freshRoot();
+colorModule.tools["contrast-checker"]?.mount?.(root);
+/* contrast lives in a11y */
+const a11yModule = await import(pathToFileURL(path.join(ROOT, "js/tools/a11y.mjs")).href);
+root = freshRoot();
+a11yModule.tools["contrast-checker"].mount(root);
+check(root.querySelector("[data-ratio]").textContent.includes(":"), "contrast checker renders a ratio");
+const fgText = root.querySelector('[data-fg] input[type="text"]');
+setInput(fgText, "#777777", "change");
+check(root.querySelector("[data-ratio]").textContent.startsWith("4.4") || root.querySelector("[data-ratio]").textContent.startsWith("4.5"), "contrast updates after changing a color");
+
+root = freshRoot();
+colorModule.tools["color-converter"].mount(root);
+const cvInput = root.querySelector("#cvInput");
+setInput(cvInput, "not-a-color");
+await wait(320);
+check(root.querySelector("[data-status]").textContent.includes("Could not parse"), "converter reports invalid input");
+setInput(cvInput, "oklch(62% 0.22 274)");
+await wait(320);
+check(root.querySelector("[data-pv-hex]").textContent.startsWith("#"), "converter parses OKLCH");
+check(root.querySelectorAll("[data-formats] .pill").length >= 10, "converter lists every format");
+
+root = freshRoot();
+colorModule.tools["color-mixer"].mount(root);
+const ratioRange = root.querySelector('[data-ratio] input[type="range"]');
+if (ratioRange) {
+  setInput(ratioRange, "20");
+  check(root.querySelector("[data-result-hex]").textContent.startsWith("#"), "mixer updates the result");
+}
+
+const gradientModule = await import(pathToFileURL(path.join(ROOT, "js/tools/gradient.mjs")).href);
+root = freshRoot();
+gradientModule.tools["gradient-generator"].mount(root);
+check(root.querySelectorAll(".stop-row").length === 2, "gradient starts with two stops");
+root.querySelector("[data-add]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll(".stop-row").length === 3, "gradient add-stop works");
+root.querySelector("[data-del]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll(".stop-row").length === 2, "gradient delete-stop works");
+check(root.querySelector("[data-css]").textContent.includes("linear-gradient"), "gradient CSS is generated");
+
+const designModule = await import(pathToFileURL(path.join(ROOT, "js/tools/design.mjs")).href);
+root = freshRoot();
+designModule.tools["palette-visualizer"].mount(root);
+check(root.querySelector("[data-stage]").children.length > 0, "visualizer renders a mockup");
+const layoutSelect = root.querySelector("[data-layout] select");
+setInput(layoutSelect, "dashboard", "change");
+check(root.querySelector("[data-stage]").innerHTML.includes("dash"), "visualizer switches layout");
+
+root = freshRoot();
+designModule.tools["tailwind-colors"].mount(root);
+check(root.querySelectorAll("[data-scale] .step").length === 11, "Tailwind scale has 11 steps");
+check(root.querySelector("[data-code]").textContent.includes("brand"), "Tailwind v3 config renders");
+
+const imageModule = await import(pathToFileURL(path.join(ROOT, "js/tools/image.mjs")).href);
+root = freshRoot();
+imageModule.tools["image-resizer"].mount(root);
+check(Boolean(root.querySelector("[data-w]")), "resizer mounts dimension fields");
+
+/* ---------- library ---------- */
+const libraryUrl = pathToFileURL(path.join(ROOT, "js/library.mjs")).href;
+root = freshRoot("libraryRoot");
+StudioUI.savePalette(["#112233", "#445566"], "Interaction palette");
+await import(`${libraryUrl}?v=1`);
+await wait(60);
+check(root.textContent.includes("Interaction palette"), "library lists a saved palette");
+check(root.textContent.includes("2 colors"), "library shows palette metadata");
+localStorage.setItem("palette-studio:favourites:v1", JSON.stringify(["#ABCDEF"]));
+await import(`${libraryUrl}?v=2`);
+await wait(60);
+const favTab = root.querySelector('[data-tab="favourites"]');
+favTab.dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.textContent.includes("#ABCDEF"), "library renders favourites");
+const backupTab = root.querySelector('[data-tab="backup"]');
+backupTab.dispatchEvent(new window.Event("click", { bubbles: true }));
+check(Boolean(root.querySelector("[data-backup-export]")), "library backup tab renders");
+
+/* ---------- filter ---------- */
+const gridHost = document.createElement("div");
+gridHost.innerHTML = `<div data-cat-filters><button data-cat="all">All</button><button data-cat="palette">Palette</button><button data-cat="image">Image</button></div>
+  <input data-tool-search />
+  <div class="tool-grid"><a class="tool-card" data-cat="palette" data-name="palette generator">Palette</a><a class="tool-card" data-cat="image" data-name="image resizer">Image</a></div>
+  <div data-tool-empty hidden></div>`;
+document.body.append(gridHost);
+const filter = await import(pathToFileURL(path.join(ROOT, "js/tool-filter.mjs")).href);
+filter.initToolFilter(gridHost);
+gridHost.querySelector('[data-cat="image"]').dispatchEvent(new window.Event("click", { bubbles: true }));
+check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 1, "category filter hides other cards");
+setInput(gridHost.querySelector("[data-tool-search]"), "palette");
+check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 0, "search and category filters combine");
+
+console.log(`\n${assertions} assertions · ${failures.length} failed`);
+if (failures.length) {
+  failures.forEach((f) => console.error(" - " + f));
+  process.exit(1);
+}
+console.log("All interaction checks passed.");

@@ -1,0 +1,169 @@
+/* jsdom smoke test: boots every tool module against a real DOM and checks
+   the generated static pages. Run with: node scripts/smoke.mjs */
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+const { JSDOM } = require("/data/user/0/ai.antigem/files/usr/tmp/palette-test/node_modules/jsdom");
+const { TOOLS, CATEGORIES, SITE } = await import(pathToFileURL(path.join(ROOT, "js/tool-meta.mjs")).href);
+
+const failures = [];
+const checks = [];
+const escHtml = (v) => String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+function check(condition, message) {
+  checks.push(message);
+  if (!condition) failures.push(message);
+}
+
+/* ---------- static pages ---------- */
+const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+check(home.includes("<title>Palette Studio"), "homepage has a title");
+check(home.includes('rel="canonical" href="' + SITE.url + '/"'), "homepage canonical");
+check(home.includes("application/ld+json"), "homepage has JSON-LD");
+check(home.includes("data-tool-grid"), "homepage has a tool grid");
+check(home.includes('data-tool="color-palette-generator"') === false, "homepage is not a tool page");
+check((home.match(/class="tool-card/g) || []).length >= 40, "homepage lists at least 40 tools");
+
+for (const tool of TOOLS) {
+  const file = path.join(ROOT, "tools", tool.slug, "index.html");
+  check(fs.existsSync(file), `${tool.slug}: page exists`);
+  if (!fs.existsSync(file)) continue;
+  const html = fs.readFileSync(file, "utf8");
+  check(html.includes(`<h1>${escHtml(tool.name)}</h1>`), `${tool.slug}: H1`);
+  check(html.includes(`<title>${escHtml(tool.title)}</title>`), `${tool.slug}: title`);
+  check(html.includes(`rel="canonical" href="${SITE.url}/tools/${tool.slug}/"`), `${tool.slug}: canonical`);
+  check(html.includes('id="toolRoot"'), `${tool.slug}: mount root`);
+  check(html.includes("/js/tool-page.mjs"), `${tool.slug}: loader script`);
+  check(html.includes("application/ld+json"), `${tool.slug}: structured data`);
+  check(html.includes("FAQPage"), `${tool.slug}: FAQ structured data`);
+  check(html.indexOf("/color.js") < html.indexOf("/js/studio-core.js"), `${tool.slug}: engine script order`);
+  check(html.includes(tool.features[0].title), `${tool.slug}: static feature copy`);
+}
+
+check(fs.existsSync(path.join(ROOT, "tools/index.html")), "tool index exists");
+check(fs.existsSync(path.join(ROOT, "library/index.html")), "library exists");
+check(fs.existsSync(path.join(ROOT, "404.html")), "404 exists");
+check(fs.existsSync(path.join(ROOT, "sitemap.xml")), "sitemap exists");
+check(fs.existsSync(path.join(ROOT, "robots.txt")), "robots exists");
+check(fs.existsSync(path.join(ROOT, "site.webmanifest")), "manifest exists");
+check(fs.existsSync(path.join(ROOT, "sw.js")), "service worker exists");
+check(fs.existsSync(path.join(ROOT, "icons/icon-512.png")), "icon 512 exists");
+check(fs.existsSync(path.join(ROOT, "og-image.png")), "og image exists");
+const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+check(TOOLS.every((t) => sitemap.includes(`/tools/${t.slug}/`)), "sitemap lists every tool");
+
+/* ---------- boot tools in jsdom ---------- */
+const dom = new JSDOM(`<!doctype html><html lang="en"><head><title>test</title></head><body><div id="toolRoot"></div></body></html>`, {
+  url: "https://palette-studio-app.github.io/tools/color-palette-generator/",
+  runScripts: "outside-only",
+  pretendToBeVisual: true,
+});
+const { window } = dom;
+const { document } = window;
+
+/* canvas is not implemented by jsdom; provide a deterministic stub. */
+const gradientStub = { addColorStop() {} };
+const ctxStub = {
+  canvas: null,
+  clearRect() {}, fillRect() {}, beginPath() {}, closePath() {}, moveTo() {}, lineTo() {},
+  arc() {}, arcTo() {}, stroke() {}, fill() {}, save() {}, restore() {}, clip() {}, drawImage() {},
+  putImageData() {}, set filter(v) {}, get filter() { return "none"; },
+  createLinearGradient() { return gradientStub; },
+  createRadialGradient() { return gradientStub; },
+  createPattern() { return null; },
+  getImageData(x, y, w, h) { return { data: new Uint8ClampedArray(Math.max(1, w * h * 4)), width: w, height: h }; },
+  measureText() { return { width: 0 }; },
+  set fillStyle(v) {}, get fillStyle() { return "#000"; },
+  set strokeStyle(v) {}, get strokeStyle() { return "#000"; },
+  set lineWidth(v) {}, get lineWidth() { return 1; },
+  set font(v) {}, get font() { return "16px sans-serif"; },
+  set imageSmoothingEnabled(v) {}, get imageSmoothingEnabled() { return true; },
+  set imageSmoothingQuality(v) {}, get imageSmoothingQuality() { return "low"; },
+};
+window.HTMLCanvasElement.prototype.getContext = function () { return ctxStub; };
+window.HTMLCanvasElement.prototype.toDataURL = function () { return "data:image/png;base64,"; };
+window.HTMLCanvasElement.prototype.toBlob = function (cb) { setTimeout(() => cb(new window.Blob(["x"], { type: "image/png" })), 0); };
+window.URL.createObjectURL = () => "blob:mock";
+window.URL.revokeObjectURL = () => {};
+window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
+window.scrollTo = () => {};
+window.prompt = () => null;
+window.confirm = () => true;
+window.alert = () => {};
+
+function setGlobal(key, value) {
+  try {
+    Object.defineProperty(globalThis, key, { value, writable: true, configurable: true });
+  } catch {
+    globalThis[key] = value;
+  }
+}
+setGlobal("window", window);
+setGlobal("document", document);
+setGlobal("navigator", window.navigator);
+setGlobal("localStorage", window.localStorage);
+setGlobal("location", window.location);
+setGlobal("history", window.history);
+setGlobal("matchMedia", window.matchMedia);
+setGlobal("getComputedStyle", window.getComputedStyle.bind(window));
+setGlobal("HTMLElement", window.HTMLElement);
+setGlobal("HTMLCanvasElement", window.HTMLCanvasElement);
+setGlobal("Node", window.Node);
+setGlobal("Event", window.Event);
+setGlobal("CustomEvent", window.CustomEvent);
+setGlobal("File", window.File);
+setGlobal("Blob", window.Blob);
+setGlobal("URL", window.URL);
+setGlobal("DOMParser", window.DOMParser);
+setGlobal("XMLSerializer", window.XMLSerializer);
+setGlobal("Image", window.Image);
+
+for (const script of ["color.js", "palette.js", "js/data.js", "js/studio-core.js"]) {
+  window.eval(fs.readFileSync(path.join(ROOT, script), "utf8"));
+}
+check(Boolean(window.ColorMath), "ColorMath loaded");
+check(Boolean(window.Palette), "Palette loaded");
+check(Boolean(window.StudioData), "StudioData loaded");
+check(Boolean(window.Studio), "Studio core loaded");
+
+const errors = [];
+window.addEventListener("error", (e) => errors.push(e.message || String(e.error)));
+window.addEventListener("unhandledrejection", (e) => errors.push(String(e.reason)));
+
+const loaderUrl = pathToFileURL(path.join(ROOT, "js/tool-page.mjs")).href;
+let id = 0;
+for (const tool of TOOLS) {
+  document.body.dataset.tool = tool.slug;
+  document.documentElement.removeAttribute("data-tool-ready");
+  const holder = document.createElement("div");
+  holder.id = "toolRoot";
+  const old = document.getElementById("toolRoot");
+  if (old) old.replaceWith(holder);
+  const startErrors = errors.length;
+  try {
+    await import(`${loaderUrl}?slug=${tool.slug}&i=${id++}`);
+    await new Promise((resolve) => setTimeout(resolve, 180));
+  } catch (err) {
+    failures.push(`${tool.slug}: threw during boot — ${err && err.message ? err.message : err}`);
+  }
+  const mounted = holder.children.length > 0;
+  const ready = document.documentElement.getAttribute("data-tool-ready") === "true";
+  check(mounted && ready, `${tool.slug}: mounted without an error state`);
+  const fatal = holder.textContent.includes("This workspace could not start.");
+  check(!fatal, `${tool.slug}: no fatal error panel`);
+  if (errors.length > startErrors) {
+    failures.push(`${tool.slug}: runtime errors — ${errors.slice(startErrors).join(" | ")}`);
+  }
+}
+
+/* ---------- report ---------- */
+console.log(`\n${checks.length} assertions · ${failures.length} failed`);
+if (failures.length) {
+  console.error("\nFAILURES");
+  failures.forEach((f) => console.error(" - " + f));
+  process.exit(1);
+}
+console.log("All smoke checks passed.");

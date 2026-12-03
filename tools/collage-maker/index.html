@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Collage Maker — Combine Images into One Picture</title>
+<meta name="description" content="Arrange multiple images in a clean grid, adjust spacing, background and corner radius, then download a single PNG or JPEG." />
+<link rel="canonical" href="https://palette-studio-app.github.io/tools/collage-maker/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Palette Studio" />
+<meta property="og:title" content="Collage Maker — Combine Images into One Picture" />
+<meta property="og:description" content="Arrange multiple images in a clean grid, adjust spacing, background and corner radius, then download a single PNG or JPEG." />
+<meta property="og:url" content="https://palette-studio-app.github.io/tools/collage-maker/" />
+<meta property="og:image" content="https://palette-studio-app.github.io/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Collage Maker — Combine Images into One Picture" />
+<meta name="twitter:description" content="Arrange multiple images in a clean grid, adjust spacing, background and corner radius, then download a single PNG or JPEG." />
+<meta name="twitter:image" content="https://palette-studio-app.github.io/og-image.png" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="theme-color" content="#fbfaf7" />
+<script src="/js/pwa.js" defer></script>
+<link rel="stylesheet" href="/styles/tokens.css" />
+<link rel="stylesheet" href="/styles/site.css" />
+<link rel="stylesheet" href="/styles/tools.css" />
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Collage Maker","url":"https://palette-studio-app.github.io/tools/collage-maker/","applicationCategory":"DesignApplication","operatingSystem":"Any browser","description":"Arrange multiple images in a clean grid, adjust spacing, background and corner radius, then download a single PNG or JPEG.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"isPartOf":{"@type":"WebSite","name":"Palette Studio","url":"https://palette-studio-app.github.io/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://palette-studio-app.github.io/"},{"@type":"ListItem","position":2,"name":"All tools","item":"https://palette-studio-app.github.io/tools/"},{"@type":"ListItem","position":3,"name":"Collage Maker","item":"https://palette-studio-app.github.io/tools/collage-maker/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are my photos uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Files are decoded and composed in your browser."}}]}]}</script>
+</head>
+<body data-tool="collage-maker">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="/" aria-label="Palette Studio home">
+      <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="2" y="2" width="13" height="13" rx="3.4" fill="#4F46E5"/>
+  <rect x="17" y="2" width="13" height="13" rx="3.4" fill="#F59E0B"/>
+  <rect x="2" y="17" width="13" height="13" rx="3.4" fill="#10B981"/>
+  <rect x="17" y="17" width="13" height="13" rx="3.4" fill="#EC4899"/>
+</svg>
+      <span>Palette Studio<small>Color tools</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/tools/" aria-current="page">All tools</a><a href="/tools/explore-palettes/">Explore</a><a href="/tools/contrast-checker/">Accessibility</a><a href="/library/">Library</a><a href="/studio/">Studio</a>
+    </nav>
+    <div class="header-tools">
+      <button class="search-trigger" type="button" data-search-open aria-label="Search all 40 tools">
+        <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search tools</span><kbd>Ctrl K</kbd>
+      </button>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <button class="icon-btn mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <div class="wrap">
+      <a href="/tools/">All tools</a><a href="/tools/explore-palettes/">Explore</a><a href="/tools/contrast-checker/">Accessibility</a><a href="/library/">Library</a><a href="/studio/">Studio</a>
+      <a href="/tools/gradient-generator/">Gradients</a>
+      <a href="/tools/image-palette/">Image tools</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="tool-hero">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span>
+        <a href="/tools/">Tools</a><span aria-hidden="true">/</span>
+        <span>Collage Maker</span>
+      </nav>
+      <h1>Collage Maker</h1>
+      <p class="lede">Drop up to nine images, pick a grid, tune the spacing and download a single composed image. All composition happens on canvas.</p>
+      <div class="badges">
+        <span class="badge"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg> Free</span>
+        <span class="badge"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Private</span>
+        <span class="badge"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Works offline</span>
+        <span class="badge"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.2 8.2a2 2 0 0 0 2.8 0l7.2-7.2a2 2 0 0 0 0-2.8Z"/><circle cx="7" cy="7" r="1.2"/></svg> No sign-up</span>
+        <span class="badge"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg> Image &amp; graphics</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="workspace" aria-label="Collage Maker workspace">
+      <div class="workspace-bar">
+        <strong style="font-size:0.8rem;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)">Interactive workspace</strong>
+        <span class="spacer"></span>
+        <span class="workspace-note"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Runs locally in your browser</span>
+      </div>
+      <div id="toolRoot"><p class="note">Loading the workspace…</p></div>
+      <noscript><div class="empty-state">This tool needs JavaScript. Every calculation runs in your browser; nothing is uploaded.</p></div></noscript>
+    </section>
+
+    <div class="tool-body">
+      <div class="tool-copy">
+        <article>
+          <h2>About the collage maker</h2>
+          <p>Drop up to nine images, pick a grid, tune the spacing and download a single composed image. All composition happens on canvas.</p>
+          <p>Arrange multiple images in a clean grid, adjust spacing, background and corner radius, then download a single PNG or JPEG.</p>
+          <ul class="feature-list"><li><strong>Automatic grids</strong> — 1–9 images with balanced layouts.</li><li><strong>Styling</strong> — Spacing, background color and rounded corners.</li><li><strong>Reorder</strong> — Move images with arrow buttons.</li><li><strong>Export</strong> — PNG and JPEG at up to 2400px.</li></ul>
+          <h2 style="margin-top:26px">How to use it</h2>
+          <ol style="display:grid;gap:8px;color:var(--muted);font-size:0.88rem;margin-top:10px">
+            <li>1–9 images with balanced layouts.</li><li>Spacing, background color and rounded corners.</li><li>Move images with arrow buttons.</li>
+            <li>Save the result, copy the values you need, or use Export for CSS, Tailwind, JSON, SVG, PDF and more.</li>
+          </ol>
+        </article>
+        <aside class="info-card">
+          <h3>At a glance</h3>
+          <dl>
+            <div><dt>Category</dt><dd>Image &amp; graphics</dd></div>
+            <div><dt>Price</dt><dd>Free</dd></div>
+            <div><dt>Account</dt><dd>Not required</dd></div>
+            <div><dt>Processing</dt><dd>On your device</dd></div>
+            <div><dt>Exports</dt><dd>CSS · JSON · SVG · PNG</dd></div>
+            <div><dt>Offline</dt><dd>Yes, after first load</dd></div>
+          </dl>
+          <p class="note" style="margin-top:12px">Part of <a href="/tools/">40 free color tools</a> on Palette Studio.</p>
+        </aside>
+      </div>
+
+      <section aria-labelledby="faqTitle">
+        <h2 id="faqTitle" style="font-size:1.35rem;margin-bottom:14px">Frequently asked questions</h2>
+        <div class="faq">
+          <details open><summary>Are my photos uploaded?</summary><p>No. Files are decoded and composed in your browser.</p></details>
+          <details><summary>Is my data uploaded?</summary><p>No. This page runs entirely in your browser. Saved palettes are stored in local storage on your device, and image tools use the File API plus canvas.</p></details>
+        </div>
+      </section>
+
+      <section class="related" aria-labelledby="relatedTitle">
+        <div class="section-head" style="margin-bottom:14px"><div><h2 id="relatedTitle" style="font-size:1.35rem">Keep working</h2><p>Related tools from the same studio.</p></div></div>
+        <div class="related-grid">
+          <a href="/tools/image-color-picker/"><span class="tile" style="width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2)"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg></span><strong>Image Color Picker</strong><span>Upload an image and click any pixel to read its exact color.</span></a><a href="/tools/image-converter/"><span class="tile" style="width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2)"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span><strong>Image Format Converter</strong><span>Convert images between PNG, JPEG, WebP and BMP locally.</span></a><a href="/tools/photo-editor/"><span class="tile" style="width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2)"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/></svg></span><strong>Photo Editor</strong><span>Adjust brightness, contrast, saturation, sepia, grayscale and blur with live preview, then export PNG, JPEG or WebP.</span></a><a href="/tools/svg-recolor/"><span class="tile" style="width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2)"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/></svg></span><strong>SVG Recolor Tool</strong><span>Upload or paste an SVG, replace its fills and strokes with your palette, preview it safely and download a sanitized file.</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="logo" href="/" aria-label="Palette Studio home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="2" y="2" width="13" height="13" rx="3.4" fill="#4F46E5"/>
+  <rect x="17" y="2" width="13" height="13" rx="3.4" fill="#F59E0B"/>
+  <rect x="2" y="17" width="13" height="13" rx="3.4" fill="#10B981"/>
+  <rect x="17" y="17" width="13" height="13" rx="3.4" fill="#EC4899"/>
+</svg><span>Palette Studio<small>Color tools</small></span></a>
+        <p>Free color tools for designers and developers. Forty focused tools, one calm workspace. Free, private and built for the browser.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Popular tools</h3>
+        <a href="/tools/color-palette-generator/">Palette generator</a>
+        <a href="/tools/color-picker/">Color picker</a>
+        <a href="/tools/gradient-generator/">Gradient generator</a>
+        <a href="/tools/contrast-checker/">Contrast checker</a>
+        <a href="/tools/image-palette/">Image palette</a>
+        <a href="/tools/palette-visualizer/">Palette visualizer</a>
+      </div>
+      <div class="footer-col">
+        <h3>Categories</h3>
+        <a href="/tools/#palette">Palette tools</a><a href="/tools/#color">Color & analysis</a><a href="/tools/#gradient">Gradient tools</a><a href="/tools/#image">Image & graphics</a><a href="/tools/#a11y">Accessibility</a><a href="/tools/#design">Design & developer</a>
+      </div>
+      <div class="footer-col">
+        <h3>Studio</h3>
+        <a href="/library/">Your library</a>
+        <a href="/studio/">Classic studio</a>
+        <a href="/sitemap.xml">Sitemap</a>
+        <a href="https://github.com/palette-studio-app" rel="noopener" target="_blank">GitHub <svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> Palette Studio. Built in the open.</span>
+      <span>No accounts. No uploads. No tracking.</span>
+    </div>
+  </div>
+</footer>
+<script src="/color.js"></script>
+<script src="/palette.js"></script>
+<script src="/js/data.js"></script>
+<script src="/js/studio-core.js"></script>
+<script type="module" src="/js/tool-page.mjs"></script>
+</body>
+</html>

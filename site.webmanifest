@@ -1,0 +1,54 @@
+{
+  "name": "Palette Studio — Color Tools",
+  "short_name": "Palette Studio",
+  "description": "40 free, private, browser-based color tools: palette generator, color picker, gradients, contrast checker, image tools and developer exports. No sign-up, no ads.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbfaf7",
+  "theme_color": "#4F46E5",
+  "categories": [
+    "design",
+    "productivity",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Palette generator",
+      "url": "/tools/color-palette-generator/"
+    },
+    {
+      "name": "Color picker",
+      "url": "/tools/color-picker/"
+    },
+    {
+      "name": "Contrast checker",
+      "url": "/tools/contrast-checker/"
+    },
+    {
+      "name": "Library",
+      "url": "/library/"
+    }
+  ]
+}
