@@ -79,6 +79,33 @@ export function checkbox(label, checked, onChange) {
   return wrap;
 }
 
+/* Shared library actions for tools that build their own result markup. */
+export function saveColors(colors, name) {
+  const list = (colors || []).filter((c) => S.normalizeHex(c));
+  if (!list.length) { toast("Nothing to save yet"); return; }
+  savePalette(list, name);
+}
+
+export function saveGradient(opts) {
+  const list = S.readJSON(S.KEY.gradients, []);
+  list.unshift({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    name: opts.name || "Gradient " + (list.length + 1),
+    type: opts.type || "linear",
+    angle: opts.angle == null ? 135 : opts.angle,
+    stops: (opts.stops || []).map((s) => ({ color: s.color, pos: s.pos })),
+    created: Date.now(),
+  });
+  S.writeJSON(S.KEY.gradients, list.slice(0, 60));
+  toast("Gradient saved to your library");
+}
+
+export function favouriteColor(hex, label = "Added to favourites") {
+  const list = S.readJSON("palette-studio:favourites:v1", []);
+  S.writeJSON("palette-studio:favourites:v1", [hex].concat(list.filter((c) => c !== hex)).slice(0, 60));
+  toast(label);
+}
+
 export function resultBox(opts = {}) {
   const box = document.createElement("div");
   box.className = "tool-stack";
@@ -230,7 +257,11 @@ export function paletteEditor(initial, opts = {}) {
   const api = {
     el: wrap,
     get: () => colors.slice(),
-    set: (next) => { colors = next.slice(); locks = colors.map(() => false); emit(); },
+    set: (next) => {
+      colors = next.slice();
+      if (locks.length !== colors.length) locks = colors.map(() => false);
+      emit();
+    },
     setLocks: (l) => { locks = l.slice(); render(); },
     getLocks: () => locks.slice(),
     render,

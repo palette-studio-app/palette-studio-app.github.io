@@ -1,6 +1,6 @@
 /* Gradient tools: generator, explorer, palette gradients, mesh, random. */
 import { StudioUI, icon, toast } from "../shell.mjs";
-import { S, D, $, colorField, sliderField, selectField, downloadCanvas } from "./common.mjs";
+import { S, D, $, colorField, sliderField, selectField, downloadCanvas, saveGradient } from "./common.mjs";
 
 const CM = window.ColorMath;
 
@@ -218,6 +218,7 @@ function mountExplorer(root) {
         <div class="grad" style="background:${css}"></div>
         <div class="meta"><strong>${S.esc(g.name)}</strong>
           <span class="inline"><button type="button" data-copy="${css}" aria-label="Copy ${S.esc(g.name)} CSS">Copy CSS</button>
+          <button type="button" data-save="${i}" aria-label="Save ${S.esc(g.name)} to library">Save</button>
           <button type="button" data-open="${i}" aria-label="Open ${S.esc(g.name)} in generator">Open</button></span>
         </div>
       </div>`;
@@ -226,9 +227,16 @@ function mountExplorer(root) {
     wrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.textContent === "All" ? "all" : b.textContent) === active)));
   }
   $("[data-grid]", root).addEventListener("click", (e) => {
+    const list = D.GRADIENTS.filter((g) => (active === "all" || g.mood === active) && (!q || g.name.toLowerCase().includes(q)));
+    const save = e.target.closest("[data-save]");
+    if (save) {
+      const g = list[Number(save.dataset.save)];
+      if (!g) return;
+      saveGradient({ name: g.name, type: "linear", angle: g.angle, stops: [{ color: g.from, pos: 0 }, { color: g.to, pos: 100 }] });
+      return;
+    }
     const open = e.target.closest("[data-open]");
     if (!open) return;
-    const list = D.GRADIENTS.filter((g) => (active === "all" || g.mood === active) && (!q || g.name.toLowerCase().includes(q)));
     const g = list[Number(open.dataset.open)];
     if (!g) return;
     location.href = "/tools/gradient-generator/#from=" + g.from.slice(1) + "&to=" + g.to.slice(1) + "&angle=" + g.angle;
@@ -293,6 +301,7 @@ function mountPaletteGradients(root) {
         <div class="inline-between" style="margin-top:10px"><strong style="font-size:0.82rem">${name}</strong>
           <div class="inline">
             <button class="btn btn-sm" data-copy="background: ${css};">${icon("copy")} CSS</button>
+            <button class="btn btn-sm" data-save-recipe="${name}">${icon("save")} Save</button>
             <button class="btn btn-sm" data-open="${cs.map((c) => c.slice(1)).join("-")}|${a}">${icon("arrow-up-right")} Open</button>
           </div>
         </div>
@@ -300,6 +309,21 @@ function mountPaletteGradients(root) {
     }).join("");
   }
   $("[data-results]", root).addEventListener("click", (e) => {
+    const save = e.target.closest("[data-save-recipe]");
+    if (save) {
+      const recipe = recipes.find(([name]) => name === save.dataset.saveRecipe);
+      if (!recipe) return;
+      const [name, ang, pickFn] = recipe;
+      const cs = pickFn(colors).filter(Boolean);
+      const a = ang(colors);
+      saveGradient({
+        name: name + " gradient",
+        type: "linear",
+        angle: a,
+        stops: cs.map((c, i) => ({ color: c, pos: cs.length === 1 ? 0 : (i / (cs.length - 1)) * 100 })),
+      });
+      return;
+    }
     const open = e.target.closest("[data-open]");
     if (!open) return;
     const [cols, a] = open.dataset.open.split("|");

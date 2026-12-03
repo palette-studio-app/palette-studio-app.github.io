@@ -36,7 +36,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - All 40 workspaces mount in jsdom without the fatal error panel and without uncaught runtime errors.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
-`node scripts/interactions.mjs` — **64 assertions**, all passing:
+`node scripts/interactions.mjs` — **71 assertions**, all passing:
 
 - HEX/RGB/HSL/CMYK/OKLCH parsing, invalid-input rejection, black/white 21:1 contrast, AAA result and CVD output.
 - Harmony generation returns the requested count of distinct, valid hex colors.
@@ -47,6 +47,8 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Converter reports invalid input and parses OKLCH; mixer and gradient stop add/delete work.
 - Visualizer switches layouts; Tailwind scale has 11 steps; image resizer mounts.
 - Library lists saved palettes, renders favourites and exposes backup controls.
+- Explore, harmony, variation, gradient explorer and contrast tools write real entries to the library.
+- Locked swatches keep their color and lock state across regeneration.
 - Category filter and text search combine correctly.
 
 ### Manual/structural review

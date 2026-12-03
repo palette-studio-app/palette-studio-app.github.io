@@ -307,10 +307,10 @@ function mountNames(root) {
   let hex = "#4F46E5";
   const field = colorField("Color to name", hex, (v) => { hex = v; render(); });
   $("[data-base]", root).append(field.el);
-  $("[data-quick]", root).innerHTML = ["#E11D48", "#F59E0B", "#10B981", "#0EA5E9", "#6366F1", "#111827", "#F5F5F4"].map((c) => `<button type="button" data-copy="${c}" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
+  $("[data-quick]", root).innerHTML = ["#E11D48", "#F59E0B", "#10B981", "#0EA5E9", "#6366F1", "#111827", "#F5F5F4"].map((c) => `<button type="button" data-use-color="${c}" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
   $("[data-quick]", root).addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-copy]");
-    if (b) { hex = b.dataset.copy; field.set(hex, true); render(); }
+    const b = e.target.closest("button[data-use-color]");
+    if (b) { hex = b.dataset.useColor; field.set(hex, true); render(); }
   });
   function render() {
     const matches = S.nearestNamed(hex, 8);
@@ -360,8 +360,8 @@ function mountMeaning(root) {
   let hex = "#4F46E5";
   const field = colorField("Color", hex, (v) => { hex = v; render(); });
   $("[data-base]", root).append(field.el);
-  $("[data-quick]", root).innerHTML = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0D9488", "#2563EB", "#7C3AED", "#DB2777", "#78716C"].map((c) => `<button data-copy="${c}" type="button" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
-  $("[data-quick]", root).addEventListener("click", (e) => { const b = e.target.closest("button[data-copy]"); if (b) { hex = b.dataset.copy; field.set(hex, true); render(); } });
+  $("[data-quick]", root).innerHTML = ["#DC2626", "#EA580C", "#CA8A04", "#16A34A", "#0D9488", "#2563EB", "#7C3AED", "#DB2777", "#78716C"].map((c) => `<button data-use-color="${c}" type="button" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
+  $("[data-quick]", root).addEventListener("click", (e) => { const b = e.target.closest("button[data-use-color]"); if (b) { hex = b.dataset.useColor; field.set(hex, true); render(); } });
   function render() {
     const family = D.hueFamily(hex);
     const meaning = D.MEANINGS[family] || D.MEANINGS.neutral;

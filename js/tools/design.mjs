@@ -422,6 +422,7 @@ function mountFontPairing(root) {
         </div>
         <div class="inline">
           <button class="btn btn-sm" data-copy>${icon("code")} Copy embed</button>
+          <button class="btn btn-sm" data-copy-css>${icon("copy")} Copy CSS</button>
           <button class="btn btn-sm" data-load>${icon("download")} Load fonts</button>
         </div>
         <p class="note">Pairs are curated for contrast and restraint: a distinctive heading face with a readable body face.</p>
@@ -459,6 +460,10 @@ function mountFontPairing(root) {
     const hf = D.FONTS.find((f) => f.name === p.heading), bf = D.FONTS.find((f) => f.name === p.body);
     const url = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(p.heading) + ":wght@" + (hf ? hf.weights : "400;700") + "&family=" + encodeURIComponent(p.body) + ":wght@" + (bf ? bf.weights : "400;500;700") + "&display=swap";
     StudioUI.copy(`<link href="${url}" rel="stylesheet">`, "Both families copied");
+  });
+  $("[data-copy-css]", root).addEventListener("click", () => {
+    const p = current();
+    StudioUI.copy(`:root {\n  --font-heading: ${family(p.heading)};\n  --font-body: ${family(p.body)};\n}\n\nh1, h2, h3 { font-family: var(--font-heading); }\nbody { font-family: var(--font-body); }`, "CSS family stack copied");
   });
   $("[data-load]", root).addEventListener("click", () => { loadGoogleFonts([current().heading, current().body]); toast("Fonts loading"); render(); });
   render();

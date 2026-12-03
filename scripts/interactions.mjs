@@ -161,6 +161,12 @@ root.querySelector("[data-generate]").dispatchEvent(new window.Event("click", { 
 const after = Array.from(root.querySelectorAll(".pbar .hex")).map((b) => b.textContent).join(",");
 check(before !== after, "generate button changes the palette");
 check(root.querySelectorAll(".pbar .remove").length === 5, "each swatch has a remove control");
+const lockedHex = root.querySelector(".pbar .hex").textContent;
+root.querySelector(".pbar [data-lock]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelector(".pbar [data-lock]").getAttribute("aria-pressed") === "true", "lock toggles on");
+root.querySelector("[data-generate]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelector(".pbar .hex").textContent === lockedHex, "locked color survives regeneration");
+check(root.querySelector(".pbar [data-lock]").getAttribute("aria-pressed") === "true", "lock stays active after regeneration");
 root.querySelector("[data-undo]").dispatchEvent(new window.Event("click", { bubbles: true }));
 check(root.querySelectorAll(".pbar").length === 5, "undo restores a palette");
 
@@ -254,6 +260,34 @@ gridHost.querySelector('[data-cat="image"]').dispatchEvent(new window.Event("cli
 check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 1, "category filter hides other cards");
 setInput(gridHost.querySelector("[data-tool-search]"), "palette");
 check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 0, "search and category filters combine");
+
+/* ---------- library save actions on palette and gradient tools ---------- */
+root = freshRoot();
+paletteModule.tools["explore-palettes"].mount(root);
+localStorage.removeItem("palette-studio:saved:v2");
+root.querySelector("[data-save-colors]").dispatchEvent(new window.Event("click", { bubbles: true }));
+const savedAfterExplore = JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]");
+check(savedAfterExplore.length === 1 && savedAfterExplore[0].colors.length >= 2, "explore palette save writes to the library");
+
+root = freshRoot();
+paletteModule.tools["color-harmony"].mount(root);
+const savedBeforeHarmony = JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]").length;
+root.querySelector("[data-save-colors]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]").length === savedBeforeHarmony + 1, "harmony row saves to the library");
+
+root = freshRoot();
+gradientModule.tools["gradient-explorer"].mount(root);
+localStorage.removeItem("palette-studio:gradients:v1");
+root.querySelector("[data-save]").dispatchEvent(new window.Event("click", { bubbles: true }));
+const savedGradients = JSON.parse(localStorage.getItem("palette-studio:gradients:v1") || "[]");
+check(savedGradients.length === 1 && savedGradients[0].stops.length === 2, "gradient explorer save stores stops");
+
+root = freshRoot();
+a11yModule.tools["contrast-checker"].mount(root);
+const savedBeforePair = JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]").length;
+root.querySelector("[data-save-pair]").dispatchEvent(new window.Event("click", { bubbles: true }));
+const savedAfterPair = JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]");
+check(savedAfterPair.length === savedBeforePair + 1 && savedAfterPair[0].colors.length === 2, "contrast pair saves both colors");
 
 console.log(`\n${assertions} assertions · ${failures.length} failed`);
 if (failures.length) {

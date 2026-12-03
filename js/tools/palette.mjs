@@ -2,7 +2,7 @@
 import { StudioUI, icon, toast } from "../shell.mjs";
 import {
   S, D, $, colorField, sliderField, selectField, resultBox, paletteEditor,
-  fileDrop, loadImageFile, historyList, debounce,
+  fileDrop, loadImageFile, historyList, debounce, saveColors,
 } from "./common.mjs";
 
 const P = window.Palette;
@@ -193,13 +193,21 @@ function mountExplore(root) {
       return (p.name + " " + p.tags.join(" ") + " " + p.colors.join(" ")).toLowerCase().includes(query);
     });
     gallery.innerHTML = list.map((p, i) => `
-      <a class="pal-card" href="/tools/color-palette-generator/#palette=${p.colors.map((c) => c.slice(1)).join("-")}" aria-label="Open ${S.esc(p.name)} in the generator">
-        <div class="bars">${p.colors.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
-        <div class="meta"><strong>${S.esc(p.name)}</strong><span>${S.esc(p.mood)}</span></div>
-      </a>`).join("");
+      <div class="pal-card-wrap">
+        <a class="pal-card" href="/tools/color-palette-generator/#palette=${p.colors.map((c) => c.slice(1)).join("-")}" aria-label="Open ${S.esc(p.name)} in the generator">
+          <div class="bars">${p.colors.map((c) => `<i style="background:${c}"></i>`).join("")}</div>
+          <div class="meta"><strong>${S.esc(p.name)}</strong><span>${S.esc(p.mood)}</span></div>
+        </a>
+        <button class="mini-icon pal-save" type="button" data-save-colors="${p.colors.join(",")}" data-save-name="${S.esc(p.name)}" aria-label="Save ${S.esc(p.name)} to your library" title="Save palette">${icon("save")}</button>
+      </div>`).join("");
     $("[data-empty]", root).hidden = list.length > 0;
     moodWrap.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String((b.textContent === "All palettes" ? "all" : b.textContent) === activeMood)));
   }
+  $("[data-gallery]", root).addEventListener("click", (e) => {
+    const save = e.target.closest("[data-save-colors]");
+    if (!save) return;
+    saveColors(save.dataset.saveColors.split(","), save.dataset.saveName);
+  });
   render();
 }
 
@@ -325,6 +333,7 @@ function mountHarmony(root) {
           <strong style="font-size:0.8rem">${names[mode]}</strong>
           <div class="inline">
             <button class="mini-icon" data-copy="${colors.join(", ")}" aria-label="Copy ${names[mode]}">${icon("copy")}</button>
+            <button class="mini-icon" data-save-colors="${colors.join(",")}" data-save-name="${names[mode]} harmony" aria-label="Save ${names[mode]} to library">${icon("save")}</button>
             <a class="mini-icon" href="/tools/color-palette-generator/#palette=${colors.map((c) => c.slice(1)).join("-")}" aria-label="Open ${names[mode]} in generator">${icon("arrow-up-right")}</a>
           </div>
         </div>
@@ -332,6 +341,11 @@ function mountHarmony(root) {
       </div>`;
     }).join("");
   }
+  $("[data-rows]", root).addEventListener("click", (e) => {
+    const save = e.target.closest("[data-save-colors]");
+    if (!save) return;
+    saveColors(save.dataset.saveColors.split(","), save.dataset.saveName);
+  });
   render();
 }
 
@@ -384,12 +398,18 @@ function mountVariations(root) {
       return `<div class="panel">
         <div class="inline-between" style="margin-bottom:8px"><strong style="font-size:0.82rem">${name}</strong>
           <div class="inline"><button class="mini-icon" data-copy="${colors.join(", ")}" aria-label="Copy ${name}">${icon("copy")}</button>
+          <button class="mini-icon" data-save-colors="${colors.join(",")}" data-save-name="${name} variation" aria-label="Save ${name} to library">${icon("save")}</button>
           <a class="mini-icon" href="/tools/color-palette-generator/#palette=${colors.map((c) => c.slice(1)).join("-")}" aria-label="Open ${name} in generator">${icon("arrow-up-right")}</a></div>
         </div>
         <div class="palette-bars" style="min-height:74px">${colors.map((c) => `<div class="pbar" style="background:${c};color:${S.textOn(c)}" data-copy="${c.toUpperCase()}"><button class="hex" type="button">${c.toUpperCase()}</button></div>`).join("")}</div>
       </div>`;
     }).join("");
   }
+  $("[data-variants]", root).addEventListener("click", (e) => {
+    const save = e.target.closest("[data-save-colors]");
+    if (!save) return;
+    saveColors(save.dataset.saveColors.split(","), save.dataset.saveName);
+  });
   render();
 }
 

@@ -1,6 +1,6 @@
 /* Accessibility tools: contrast, color vision, palette audit, accessible generator. */
 import { StudioUI, icon, toast } from "../shell.mjs";
-import { S, D, $, colorField, sliderField, selectField, resultBox, paletteEditor, fileDrop } from "./common.mjs";
+import { S, D, $, colorField, sliderField, selectField, resultBox, paletteEditor, fileDrop, saveColors } from "./common.mjs";
 
 const CM = window.ColorMath;
 const P = window.Palette;
@@ -16,6 +16,8 @@ function mountContrast(root) {
         <div class="inline">
           <button class="btn btn-sm" data-fix>${icon("wand")} Fix text to AA</button>
           <button class="btn btn-sm" data-copy>${icon("copy")} Copy pair</button>
+          <button class="btn btn-sm" data-save-pair>${icon("save")} Save pair</button>
+          <span data-export></span>
         </div>
         <p class="note">Ratios use the WCAG 2.2 relative-luminance formula. Normal text needs 4.5:1 (AA) or 7:1 (AAA); large text needs 3:1 or 4.5:1; UI graphics need 3:1.</p>
       </div>
@@ -65,6 +67,8 @@ function mountContrast(root) {
     toast(S.contrast(fg, bg) >= 4.5 ? "Adjusted to pass AA" : "Could not reach AA — try a darker or lighter background");
   });
   $("[data-copy]", root).addEventListener("click", () => StudioUI.copy(`/* Text ${fg.toUpperCase()} on ${bg.toUpperCase()} — ${S.contrast(fg, bg).toFixed(2)}:1 */\ncolor: ${fg.toUpperCase()};\nbackground-color: ${bg.toUpperCase()};`));
+  $("[data-save-pair]", root).addEventListener("click", () => saveColors([fg, bg], `Contrast pair ${fg.toUpperCase()} on ${bg.toUpperCase()}`));
+  $("[data-export]", root).append(StudioUI.exportMenu(() => [fg, bg], () => ({ name: "Contrast pair" })));
   render();
 }
 
@@ -108,8 +112,8 @@ function mountColorBlind(root) {
   let hex = "#4F46E5";
   const input = colorField("Test color", hex, (v) => { hex = v; renderPalette(); });
   $("[data-input]", root).append(input.el);
-  $("[data-quick]", root).innerHTML = ["#E11D48", "#16A34A", "#2563EB", "#CA8A04", "#9333EA", "#0D9488"].map((c) => `<button type="button" data-copy="${c}" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
-  $("[data-quick]", root).addEventListener("click", (e) => { const b = e.target.closest("button[data-copy]"); if (b) { hex = b.dataset.copy; input.set(hex, true); renderPalette(); } });
+  $("[data-quick]", root).innerHTML = ["#E11D48", "#16A34A", "#2563EB", "#CA8A04", "#9333EA", "#0D9488"].map((c) => `<button type="button" data-use-color="${c}" style="background:${c}" aria-label="Use ${c}"></button>`).join("");
+  $("[data-quick]", root).addEventListener("click", (e) => { const b = e.target.closest("button[data-use-color]"); if (b) { hex = b.dataset.useColor; input.set(hex, true); renderPalette(); } });
   function renderPalette() {
     const wrap = $("[data-results]", root);
     wrap.innerHTML = `<div class="panel"><div class="panel-head"><h2>Original</h2><span class="note">${hex.toUpperCase()}</span></div>${bars([hex])}</div>` +
@@ -119,7 +123,7 @@ function mountColorBlind(root) {
       }).join("");
   }
   function bars(colors) {
-    return `<div class="swatch-strip">${colors.map((c) => `<div class="swatch-chip" style="background:${c};color:${S.textOn(c)};min-height:54px"><span class="sw-hex">${c.toUpperCase()}</span></div>`).join("")}</div>`;
+    return `<div class="swatch-strip">${colors.map((c) => `<button type="button" class="swatch-chip" data-copy="${c.toUpperCase()}" title="Copy ${c.toUpperCase()}" style="background:${c};color:${S.textOn(c)};min-height:54px"><span class="sw-hex">${c.toUpperCase()}</span></button>`).join("")}</div>`;
   }
   // tabs
   $$("[data-tab]", root).forEach((btn) => btn.addEventListener("click", () => {

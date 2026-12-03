@@ -334,6 +334,14 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .pal-card .meta { padding: 11px 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pal-card .meta strong { font-size: 0.84rem; font-weight: 700; }
 .pal-card .meta span { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 650; }
+.pal-card-wrap { position: relative; }
+.pal-card-wrap .pal-card { height: 100%; }
+.pal-save {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  background: rgba(255, 255, 255, 0.9); color: #111827;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.pal-save:hover { background: #fff; }
 
 .grad-card { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); min-height: 142px; display: flex; align-items: flex-end; }
 .grad-card .grad { position: absolute; inset: 0; }
