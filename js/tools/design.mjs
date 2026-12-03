@@ -84,7 +84,7 @@ function mountVisualizer(root) {
   const mockups = {
     website: (r) => `<div style="color:${r.ink}">
       <div class="mock-nav"><span class="mk-logo">Acme Studio</span><b>Work</b><b>About</b><b>Journal</b><span class="mock-cta" style="background:${r.primary};color:${S.textOn(r.primary)}">Start a project</span></div>
-      <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:center">
+      <div class="mock-hero">
         <div><div class="mock-h">Design that feels<br><span style="color:${r.primary}">unmistakably yours.</span></div>
         <p class="mock-p">A brand, a product and a website that share one clear visual language.</p>
         <div class="inline" style="margin-top:12px"><span class="mock-cta" style="background:${r.primary};color:${S.textOn(r.primary)}">Get started</span><span class="mock-cta" style="border:1px solid ${r.ink};color:${r.ink}">See work</span></div></div>
@@ -260,9 +260,7 @@ function mountCssVars(root) {
     $("[data-code]", root).dataset.code = code();
     $("[data-label]", root).textContent = tab === "css" ? ":root" : "_variables.scss";
     root.querySelectorAll("[data-t]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.t === tab)));
-    toastIfError();
   }
-  function toastIfError() {}
   root.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => { tab = b.dataset.t; render(); }));
   $("[data-run]", root).addEventListener("click", render);
   $("[data-copy-code]", root).addEventListener("click", () => StudioUI.copy($("[data-code]", root).textContent));
@@ -404,7 +402,7 @@ function mountFonts(root) {
     if (load) {
       const name = decodeURIComponent(load.dataset.loadfont);
       loadGoogleFonts([name]);
-      load.textContent = "Loaded";
+      toast(name + " preview loading");
       render();
     }
   });

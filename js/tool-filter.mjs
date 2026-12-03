@@ -21,9 +21,18 @@ export function initToolFilter(root = document) {
       const textMatch = !query || (card.dataset.name || card.textContent).toLowerCase().includes(query);
       const show = catMatch && textMatch;
       card.hidden = !show;
-      if (show) visible++;
+      if (show) {
+        visible++;
+        // Cards below the fold start hidden by the reveal animation. When a
+        // filter brings one into view it must be visible immediately instead
+        // of waiting for an IntersectionObserver that may never fire again.
+        card.classList.add("is-in");
+      }
     });
-    if (empty) empty.hidden = visible > 0;
+    if (empty) {
+      empty.hidden = visible > 0;
+      if (!visible) empty.textContent = query ? `No tool matches “${query}”. Try “gradient”, “contrast” or “image”.` : "No tool matches this filter.";
+    }
     if (filterWrap) {
       filterWrap.querySelectorAll("[data-cat]").forEach((button) => {
         const active = button.dataset.cat === category;

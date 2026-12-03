@@ -279,7 +279,7 @@ function mountAI(root) {
   const examples = ["calm coastal spa", "bold retro arcade", "luxury midnight brand", "fresh mint health app", "warm coffee shop", "playful candy packaging"];
   $("[data-examples]", root).innerHTML = examples.map((e) => `<button class="pill" type="button" data-example="${e}">${e}</button>`).join("");
   const box = resultBox({ name: "AI palette" });
-  $("[data-result]", root).append(box.el);
+  $("[data-result]", root).append(box);
   function run(text) {
     const parsed = aiParse(text);
     const colors = P.generate({ n: parsed.n, mode: parsed.mode, mood: parsed.mood, hue: parsed.hue, chroma: 0.15 });
@@ -381,10 +381,10 @@ function mountVariations(root) {
     ["Vivid", () => 0, () => 0.45, () => 0],
     ["High contrast", () => 0, () => 0, () => 0, () => 0.4],
   ];
-  function shift(hex2, dl, dc, dh, spread) {
+  function shift(hex2, dl, dc, dh, spread, offset) {
     const o = CM.hexToOklch(hex2);
     if (!o) return hex2;
-    const L = S.clamp(o.L + dl + (state.light / 100), 0.05, 0.98);
+    const L = S.clamp(o.L + dl + (state.light / 100) + (offset || 0), 0.05, 0.98);
     const C = S.clamp(o.C * (1 + dc + state.chroma / 100), 0, 0.4);
     const H = o.H + dh + state.hue;
     return CM.oklchToHex(L, C, H);
@@ -392,9 +392,14 @@ function mountVariations(root) {
   function render() {
     const o = CM.hexToOklch(hex);
     const base = P.generate({ n: 5, mode: "analogous", mood: "balanced", hue: o.H, chroma: Math.min(o.C, 0.2) });
+    const mid = (base.length - 1) / 2;
     const wrap = $("[data-variants]", root);
     wrap.innerHTML = recipes.map(([name, dl, dc, dh, spread]) => {
-      const colors = base.map((c) => shift(c, dl(), dc(), dh(), spread ? spread() : 0));
+      const spreadAmount = spread ? spread() : 0;
+      const colors = base.map((c, i) => {
+        const offset = spreadAmount && mid ? ((i - mid) / mid) * spreadAmount * 0.5 : 0;
+        return shift(c, dl(), dc(), dh(), spreadAmount, offset);
+      });
       return `<div class="panel">
         <div class="inline-between" style="margin-bottom:8px"><strong style="font-size:0.82rem">${name}</strong>
           <div class="inline"><button class="mini-icon" data-copy="${colors.join(", ")}" aria-label="Copy ${name}">${icon("copy")}</button>
@@ -458,9 +463,9 @@ function mountRandom(root) {
     $("[data-hex]", root).textContent = hex.toUpperCase();
     $("[data-name]", root).textContent = CM.nameColor(hex);
     $("[data-formats]", root).innerHTML = RANDOM_FORMATS.map((f) => `
-      <div class="inline-between" style="padding:6px 0;border-bottom:1px solid var(--line-soft)">
-        <span class="note" style="text-transform:uppercase;letter-spacing:0.08em">${f}</span>
-        <button class="pill mono" type="button" data-copy="${S.formatColor(hex, f)}">${S.esc(S.formatColor(hex, f))}</button>
+      <div class="fmt-row">
+        <span class="fmt-label">${f}</span>
+        <button class="pill fmt-pill mono" type="button" data-copy="${S.esc(S.formatColor(hex, f))}" title="Copy ${f} value" aria-label="Copy ${f} value ${S.esc(S.formatColor(hex, f))}"><span class="fmt-value">${S.esc(S.formatColor(hex, f))}</span>${icon("copy")}</button>
       </div>`).join("");
     const hist = S.readJSON(historyKey, []);
     $("[data-history]", root).innerHTML = hist.map((c) => `<button class="hchip" data-copy="${c}" style="background:${c}" aria-label="Copy ${c}" title="${c}"></button>`).join("") || '<span class="note">No history yet.</span>';
@@ -516,7 +521,7 @@ function mountTextPalette(root) {
   let n = 5;
   $("[data-count]", root).append(sliderField("Colors", 2, 8, n, (v) => { n = v; run(); }).el);
   const box = resultBox({ name: "Text palette" });
-  $("[data-result]", root).append(box.el);
+  $("[data-result]", root).append(box);
   function run() {
     const text = $("#tpText", root).value.trim() || "Palette Studio";
     const h = hashText(text);
@@ -587,7 +592,7 @@ function mountImagePalette(root) {
     const mountEl = $("[data-result]", root);
     mountEl.innerHTML = "";
     box._set(colors);
-    mountEl.append(box.el);
+    mountEl.append(box);
     mountEl.insertAdjacentHTML("beforeend", `<p class="note" style="margin-top:8px">Sampled ${pixels.length.toLocaleString()} opaque pixels with median-cut quantization.</p>`);
   }
 }

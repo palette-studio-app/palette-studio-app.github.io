@@ -26,6 +26,20 @@ check(home.includes("application/ld+json"), "homepage has JSON-LD");
 check(home.includes("data-tool-grid"), "homepage has a tool grid");
 check(home.includes('data-tool="color-palette-generator"') === false, "homepage is not a tool page");
 check((home.match(/class="tool-card/g) || []).length >= 40, "homepage lists at least 40 tools");
+const homeIcons = Array.from(home.matchAll(/<svg class=""([^>]*)>/g));
+check(homeIcons.length > 0 && homeIcons.every((m) => /width="\d+"/.test(m[1]) && /height="\d+"/.test(m[1])), "homepage icons have explicit dimensions");
+const toolsCss = fs.readFileSync(path.join(ROOT, "styles/tools.css"), "utf8");
+check(toolsCss.includes(".pill svg"), "format pills constrain icon size");
+check(toolsCss.includes(".fmt-pill"), "format pills use a wrapping value layout");
+check(toolsCss.includes(".note svg"), "inline note icons stay inline");
+const tokensCss = fs.readFileSync(path.join(ROOT, "styles/tokens.css"), "utf8");
+check(tokensCss.includes("--line-soft:"), "soft line token is defined");
+const toolsIndexJs = fs.readFileSync(path.join(ROOT, "js/tools-index.mjs"), "utf8");
+check(/import\s+["']\.\/shell\.mjs["']/.test(toolsIndexJs), "tool index loads the shared shell");
+const toolsIndexHtml = fs.readFileSync(path.join(ROOT, "tools/index.html"), "utf8");
+check(toolsIndexHtml.includes('/js/tools-index.mjs'), "tool index page loads its module");
+const toolFilterJs = fs.readFileSync(path.join(ROOT, "js/tool-filter.mjs"), "utf8");
+check(toolFilterJs.includes('classList.add("is-in")'), "tool filter reveals filtered cards");
 
 for (const tool of TOOLS) {
   const file = path.join(ROOT, "tools", tool.slug, "index.html");
@@ -41,6 +55,8 @@ for (const tool of TOOLS) {
   check(html.includes("FAQPage"), `${tool.slug}: FAQ structured data`);
   check(html.indexOf("/color.js") < html.indexOf("/js/studio-core.js"), `${tool.slug}: engine script order`);
   check(html.includes(tool.features[0].title), `${tool.slug}: static feature copy`);
+  const pageIcons = Array.from(html.matchAll(/<svg class=""([^>]*)>/g));
+  check(pageIcons.every((m) => /width="\d+"/.test(m[1]) && /height="\d+"/.test(m[1])), `${tool.slug}: page icons have explicit dimensions`);
 }
 
 check(fs.existsSync(path.join(ROOT, "tools/index.html")), "tool index exists");
@@ -154,6 +170,7 @@ for (const tool of TOOLS) {
   check(mounted && ready, `${tool.slug}: mounted without an error state`);
   const fatal = holder.textContent.includes("This workspace could not start.");
   check(!fatal, `${tool.slug}: no fatal error panel`);
+  check(!holder.textContent.includes("undefined"), `${tool.slug}: no undefined leaked into the UI`);
   const unnamedButtons = Array.from(holder.querySelectorAll("button")).filter((b) => {
     const name = b.textContent.trim() || b.getAttribute("aria-label") || b.getAttribute("title");
     return !name;
@@ -166,6 +183,8 @@ for (const tool of TOOLS) {
     return true;
   });
   check(unnamedFields.length === 0, `${tool.slug}: every form field has a label — ${unnamedFields.map((el) => el.outerHTML.slice(0, 100)).join(" | ")}`);
+  const unsizedSvgs = Array.from(holder.querySelectorAll("svg")).filter((s) => !s.getAttribute("width") || !s.getAttribute("height"));
+  check(unsizedSvgs.length === 0, `${tool.slug}: every inline icon has explicit dimensions — ${unsizedSvgs.length} unsized`);
   if (errors.length > startErrors) {
     failures.push(`${tool.slug}: runtime errors — ${errors.slice(startErrors).join(" | ")}`);
   }

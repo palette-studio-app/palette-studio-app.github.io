@@ -14,7 +14,9 @@ function formatsGrid(hex, alpha = 1) {
   return `<div class="form-grid two">${formats.map(([f, label]) => {
     const value = S.formatColor(hex, f, alpha);
     return `<div class="field"><span class="label">${label}</span>
-      <button class="pill mono" type="button" data-copy="${S.esc(value)}" style="justify-content:space-between;text-align:left;padding:9px 11px">${S.esc(value)} ${icon("copy")}</button>
+      <button class="pill fmt-pill mono" type="button" data-copy="${S.esc(value)}" title="Copy ${label} value" aria-label="Copy ${label} value ${S.esc(value)}">
+        <span class="fmt-value">${S.esc(value)}</span>${icon("copy")}
+      </button>
     </div>`;
   }).join("")}</div>`;
 }
@@ -290,9 +292,10 @@ function mountNames(root) {
     <div class="split">
       <div class="panel tool-stack">
         <div data-base></div>
-        <div class="field"><label for="nmSearch">Or search the CSS color list</label>
-          <input class="input" id="nmSearch" type="search" placeholder="e.g. teal, tomato, rebeccapurple" />
+        <div class="field"><label for="nmSearch">Search the CSS color list</label>
+          <input class="input" id="nmSearch" type="search" placeholder="e.g. teal, tomato, rebeccapurple" autocomplete="off" />
         </div>
+        <div data-search-results aria-live="polite"><p class="note">Type to filter the 148 CSS named colors.</p></div>
         <p class="note">Ranking uses Euclidean distance in OKLab, which tracks perceived similarity better than raw RGB distance.</p>
         <div class="quick-colors" data-quick></div>
       </div>
@@ -301,7 +304,6 @@ function mountNames(root) {
           <div class="panel-head"><h2>Closest CSS colors</h2><span class="note" data-gen-name></span></div>
           <div class="color-grid" data-matches></div>
         </div>
-        <div class="panel"><div class="panel-head"><h3>Search results</h3></div><div data-search-results></div></div>
       </div>
     </div>`;
   let hex = "#4F46E5";
@@ -320,12 +322,40 @@ function mountNames(root) {
         <span class="ct-hex">${m.hex}</span><span class="ct-name">${S.esc(m.name)} · ${m.d.toFixed(3)}</span>
       </button>`).join("");
   }
-  $("#nmSearch", root).addEventListener("input", S.debounce((e) => {
-    const q = e.target.value.trim().toLowerCase();
-    if (!q) { $("[data-search-results]", root).innerHTML = '<p class="note">Type to filter the 148 CSS named colors.</p>'; return; }
+  const searchInput = $("#nmSearch", root);
+  const searchResults = $("[data-search-results]", root);
+  function search() {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchResults.innerHTML = '<p class="note">Type to filter the 148 CSS named colors.</p>'; return; }
     const list = D.NAMED.filter((n) => n.name.toLowerCase().includes(q) || n.hex.toLowerCase().includes(q)).slice(0, 12);
-    $("[data-search-results]", root).innerHTML = list.length ? `<div class="color-grid">${list.map((n) => `<button class="color-tile" data-copy="${n.hex}" style="background:${n.hex};color:${S.textOn(n.hex)}"><span class="ct-hex">${n.hex}</span><span class="ct-name">${n.name}</span></button>`).join("")}</div>` : '<p class="note">No matching named color.</p>';
-  }, 120));
+    searchResults.innerHTML = list.length
+      ? `<p class="note search-count">${list.length} match${list.length === 1 ? "" : "es"} for “${S.esc(searchInput.value.trim())}”</p><div class="color-grid">${list.map((n) => `<button class="color-tile" type="button" data-pick="${n.hex}" title="Use ${S.esc(n.name)} ${n.hex}" aria-label="Use ${S.esc(n.name)} ${n.hex}" style="background:${n.hex};color:${S.textOn(n.hex)}"><span class="ct-hex">${n.hex}</span><span class="ct-name">${S.esc(n.name)}</span></button>`).join("")}</div>`
+      : `<p class="note">No matching named color for “${S.esc(searchInput.value.trim())}”.</p>`;
+    if (list.length) {
+      // On phones the on-screen keyboard can cover the results. Scroll the
+      // first row into view as soon as a match exists.
+      setTimeout(() => {
+        if (typeof searchResults.scrollIntoView === "function") {
+          searchResults.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }, 30);
+    }
+  }
+  searchInput.addEventListener("input", S.debounce(search, 120));
+  searchInput.addEventListener("search", search);
+  searchInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    const first = searchResults.querySelector("[data-pick]");
+    if (first) { e.preventDefault(); first.click(); }
+  });
+  searchResults.addEventListener("click", (e) => {
+    const tile = e.target.closest("[data-pick]");
+    if (!tile) return;
+    hex = tile.dataset.pick;
+    field.set(hex, true);
+    render();
+    toast(`Using ${hex.toUpperCase()}`);
+  });
   render();
 }
 
@@ -450,7 +480,7 @@ function mountWheel(root) {
         <div class="panel">
           <div class="panel-head"><h2>Interactive wheel</h2><span class="note" data-hex-label></span></div>
           <div style="position:relative;display:grid;place-items:center" data-wheel-wrap>
-            <canvas data-wheel width="360" height="360" style="max-width:100%;cursor:crosshair" tabindex="0" role="img" aria-label="Color wheel. Use the sliders for keyboard control."></canvas>
+            <canvas data-wheel width="360" height="360" style="max-width:100%;height:auto;cursor:crosshair" tabindex="0" role="img" aria-label="Color wheel. Use the sliders for keyboard control."></canvas>
           </div>
           <div class="palette-bars" data-harmony-bar style="min-height:74px;margin-top:14px"></div>
         </div>

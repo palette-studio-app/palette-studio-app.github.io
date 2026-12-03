@@ -67,7 +67,7 @@ const ICONS = {
 
 export function icon(name, cls = "") {
   const body = ICONS[name] || ICONS.circle;
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  return `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
 /* ---------- theme ---------- */
@@ -255,7 +255,7 @@ function ensureSearch() {
     <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search tools">
       <div class="search-field">
         ${icon("search")}
-        <input type="search" id="toolSearch" placeholder="Search 40 color tools…" autocomplete="off" spellcheck="false" aria-label="Search tools" />
+        <input type="search" id="toolSearch" placeholder="Search 40 color tools…" autocomplete="off" spellcheck="false" aria-label="Search tools" role="combobox" aria-autocomplete="list" aria-controls="searchResults" aria-expanded="true" />
       </div>
       <div class="search-results" id="searchResults" role="listbox"></div>
       <div class="search-hint"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></div>
@@ -266,29 +266,34 @@ function ensureSearch() {
   let matches = TOOLS.slice(0, 7);
   function render() {
     searchIndex = Math.min(searchIndex, Math.max(0, matches.length - 1));
+    input.setAttribute("aria-expanded", String(matches.length > 0));
     if (!matches.length) {
       results.innerHTML = '<div class="search-empty">No tool matches that search. Try “gradient”, “contrast” or “image”.</div>';
       return;
     }
     results.innerHTML = matches.map((t, i) => `
-      <a href="/tools/${t.slug}/" class="${i === searchIndex ? "is-active" : ""}" data-idx="${i}">
+      <a href="/tools/${t.slug}/" class="${i === searchIndex ? "is-active" : ""}" data-idx="${i}" role="option" aria-selected="${i === searchIndex}">
         <span class="tile">${icon(t.icon)}</span>
         <span><strong>${t.name}</strong><span>${CATEGORIES.find((c) => c.id === t.category)?.name || ""}</span></span>
       </a>`).join("");
+    const active = results.querySelector(".is-active");
+    if (active && typeof active.scrollIntoView === "function") active.scrollIntoView({ block: "nearest" });
   }
   function filter() {
     const q = input.value.trim().toLowerCase();
     if (!q) matches = TOOLS.slice(0, 7);
     else {
-      matches = TOOLS.filter((t) =>
-        (t.name + " " + t.description + " " + t.keywords.join(" ")).toLowerCase().includes(q)
-      ).slice(0, 9);
+      matches = TOOLS.filter((t) => {
+        const category = CATEGORIES.find((c) => c.id === t.category)?.name || "";
+        return (t.name + " " + t.description + " " + category + " " + t.keywords.join(" ")).toLowerCase().includes(q);
+      }).slice(0, 9);
     }
     searchIndex = 0;
     render();
   }
   input.addEventListener("input", filter);
   input.addEventListener("keydown", (e) => {
+    if (!matches.length) return;
     if (e.key === "ArrowDown") { e.preventDefault(); searchIndex = (searchIndex + 1) % matches.length; render(); }
     if (e.key === "ArrowUp") { e.preventDefault(); searchIndex = (searchIndex - 1 + matches.length) % matches.length; render(); }
     if (e.key === "Enter" && matches[searchIndex]) location.href = `/tools/${matches[searchIndex].slug}/`;

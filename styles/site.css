@@ -79,6 +79,7 @@ code, kbd, pre { font-family: var(--font-mono); }
   transition: border-color var(--fast), box-shadow var(--fast), color var(--fast);
 }
 .search-trigger:hover { border-color: var(--line-strong); color: var(--ink); box-shadow: var(--shadow-xs); }
+.search-trigger svg { width: 18px; height: 18px; flex: none; }
 .search-trigger kbd {
   font-size: 0.68rem; padding: 2px 6px; border: 1px solid var(--line);
   border-bottom-width: 2px; border-radius: 6px; background: var(--surface-2); color: var(--muted);
@@ -305,6 +306,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .cta-band h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
 
 /* library */
+.library-shell { display: grid; gap: 18px; }
+.select-sm { min-height: 34px; padding: 5px 30px 5px 10px; font-size: 0.78rem; }
 .library-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
 .tab-count { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 5px; border-radius: 999px; background: var(--surface-3); font-size: 0.64rem; font-weight: 700; }
 .segmented button[aria-selected="true"] .tab-count { background: rgba(255, 255, 255, 0.22); }
@@ -360,6 +363,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .feature h3 { font-size: 0.95rem; }
 .feature p { font-size: 0.82rem; color: var(--muted); }
 .feature a { font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; margin-top: 2px; }
+.feature a svg { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; }
 .feature a:hover { text-decoration: underline; }
 
 /* faq */
@@ -377,6 +381,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width
 .footer-brand p { margin-top: 12px; color: var(--muted); font-size: 0.82rem; max-width: 34ch; }
 .footer-col h3 { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
 .footer-col a { display: block; text-decoration: none; font-size: 0.82rem; color: var(--ink-2); padding: 4px 0; }
+.footer-col a svg { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-left: 2px; }
 .footer-col a:hover { color: var(--accent); }
 .footer-bottom { margin-top: 34px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 0.76rem; }
 .footer-bottom a { color: inherit; }

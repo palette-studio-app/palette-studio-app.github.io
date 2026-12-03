@@ -27,7 +27,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ### Automated
 
-`node scripts/smoke.mjs` — **580 assertions**, all passing:
+`node scripts/smoke.mjs` — **708 assertions**, all passing:
 
 - Homepage has title, canonical, JSON-LD, tool grid and at least 40 tool cards.
 - Every tool page exists, has the correct H1, title, canonical, `toolRoot`, loader, JSON-LD, FAQ schema, known script order and static feature copy.
@@ -35,14 +35,17 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Sitemap contains all 40 tool routes.
 - All 40 workspaces mount in jsdom without the fatal error panel and without uncaught runtime errors.
 - Every rendered button has an accessible name; every form field has a label, aria-label or wrapping label.
+- Every inline icon carries explicit width/height attributes, so a missing or stale stylesheet cannot blow an icon up to fill its container.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
-`node scripts/interactions.mjs` — **73 assertions**, all passing:
+`node scripts/interactions.mjs` — **105 assertions**, all passing:
 
 - HEX/RGB/HSL/CMYK/OKLCH parsing, invalid-input rejection, black/white 21:1 contrast, AAA result and CVD output.
 - Harmony generation returns the requested count of distinct, valid hex colors.
 - 16 text/code export formats return a payload; PNG, JPEG, WebP and ASE return blobs; CSS/Tailwind/share URLs contain expected tokens.
-- Global search opens, filters and closes; theme toggle changes theme.
+- Global search opens, filters by tool name, description, keyword and category, reports an empty result and closes; theme toggle changes theme.
+- The tool index loads the shared shell, so its header search, theme and mobile navigation work.
+- Filtering the homepage reveals cards immediately instead of leaving them transparent below the fold.
 - Generator mounts 5 swatches, regenerates a different palette, exposes remove controls and undoes.
 - Contrast checker updates when a color changes and rejects nothing silently.
 - Converter reports invalid input and parses OKLCH; mixer and gradient stop add/delete work.
@@ -50,11 +53,13 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Library lists saved palettes, renders favourites and exposes backup controls.
 - Explore, harmony, variation, gradient explorer and contrast tools write real entries to the library.
 - Locked swatches keep their color and lock state across regeneration.
-- Category filter and text search combine correctly.
+- Category filter and text search combine correctly, show an explanatory empty state and reveal matched cards.
+- Format rows render a wrapping value plus a fixed-size copy icon; the color-name search keeps its results beside the field and scrolls them above the mobile keyboard.
 
 ### Manual/structural review
 
 - Responsive breakpoints exist for the header, hero, tool split layouts, palette bars, galleries, visualizer, library and project panes.
+- Format rows collapse to one column on narrow phones and long values wrap instead of overlapping the copy icon.
 - `prefers-reduced-motion` disables decorative animation.
 - Absolute internal links were checked against generated files; no missing routes or assets were found.
 - Exports were inspected for structure and MIME type in the automated suite; downloaded files were not opened in third-party design software.

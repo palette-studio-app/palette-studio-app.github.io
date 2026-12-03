@@ -104,6 +104,14 @@ function mountGenerator(root) {
       const colors = params.get("palette").split("-").filter((c) => c.length === 6).map((c) => "#" + c);
       if (colors.length >= 2) stops = colors.map((c, i) => ({ color: c, pos: (i / (colors.length - 1)) * 100 }));
     }
+    if (params.get("stops")) {
+      try {
+        const parsed = JSON.parse(params.get("stops"));
+        const valid = Array.isArray(parsed) ? parsed.filter((s) => s && S.normalizeHex(s.color) && Number.isFinite(Number(s.pos))) : [];
+        if (valid.length >= 2) stops = valid.map((s) => ({ color: S.normalizeHex(s.color), pos: S.clamp(Number(s.pos), 0, 100) }));
+      } catch { /* ignore malformed shared stops */ }
+    }
+    if (["linear", "radial", "conic"].includes(params.get("type"))) type = params.get("type");
     if (params.get("angle")) angle = S.clamp(Number(params.get("angle")), 0, 360);
   })();
   const typeCtrl = document.createElement("div");
@@ -361,6 +369,22 @@ function mountMesh(root) {
     { color: "#22D3EE", x: 55, y: 78, size: 65 },
     { color: "#F59E0B", x: 15, y: 85, size: 45 },
   ];
+  (function readHash() {
+    const params = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    if (!params.get("mesh")) return;
+    try {
+      const parsed = JSON.parse(params.get("mesh"));
+      const valid = Array.isArray(parsed) ? parsed.filter((b) => b && S.normalizeHex(b.color)) : [];
+      if (valid.length >= 2) {
+        blobs = valid.slice(0, 6).map((b) => ({
+          color: S.normalizeHex(b.color),
+          x: S.clamp(Number(b.x) || 50, 0, 100),
+          y: S.clamp(Number(b.y) || 50, 0, 100),
+          size: S.clamp(Number(b.size) || 55, 10, 110),
+        }));
+      }
+    } catch { /* ignore malformed shared blobs */ }
+  })();
   const stage = $("[data-stage]", root);
   const list = $("[data-blobs]", root);
   function css() {

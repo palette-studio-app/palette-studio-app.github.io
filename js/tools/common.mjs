@@ -279,7 +279,7 @@ export function fileDrop(opts = {}) {
   wrap.className = "dropzone";
   wrap.innerHTML = `${icon("upload")}<strong>${S.esc(opts.title || "Drop an image or click to upload")}</strong><span>${S.esc(opts.hint || "PNG, JPEG, WebP, GIF or AVIF · processed locally")}</span><input type="file" accept="${opts.accept || "image/*"}" ${opts.multiple ? "multiple" : ""} aria-label="${S.esc(opts.title || "Upload an image")}" hidden />`;
   const input = $("input", wrap);
-  wrap.addEventListener("click", () => input.click());
+  wrap.addEventListener("click", (e) => { if (e.target !== input) input.click(); });
   wrap.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
   wrap.tabIndex = 0;
   wrap.setAttribute("role", "button");

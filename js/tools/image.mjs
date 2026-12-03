@@ -522,7 +522,8 @@ function mountCollage(root) {
     if (!c) { preview.innerHTML = '<span class="note">Add images to build a collage.</span>'; }
     else {
       preview.innerHTML = "";
-      c.style.maxWidth = "100%;height:auto";
+      c.style.maxWidth = "100%";
+      c.style.height = "auto";
       preview.append(c);
     }
     $("[data-thumbs]", root).innerHTML = files.map((f, i) => `

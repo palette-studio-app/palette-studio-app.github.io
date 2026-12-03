@@ -24,7 +24,7 @@ const iconBlock = shellSource.match(/const ICONS = \{([\s\S]*?)\n\};/)[1];
 const ICONS = vm.runInNewContext("({" + iconBlock + "})");
 function icon(name, cls = "") {
   const body = ICONS[name] || ICONS.circle;
-  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  return `<svg class="${cls}" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }
 
 const esc = (value) => String(value == null ? "" : value)
@@ -756,7 +756,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
 
-  if (request.mode === "navigate") {
+  const networkFirst = request.mode === "navigate" || request.destination === "script" || request.destination === "style";
+  if (networkFirst) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -764,7 +765,12 @@ self.addEventListener("fetch", (event) => {
           caches.open(VERSION).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
+        .catch(async () => {
+          const hit = await caches.match(request);
+          if (hit) return hit;
+          if (request.mode === "navigate") return (await caches.match("/")) || new Response("Offline", { status: 503 });
+          return new Response("", { status: 504 });
+        })
     );
     return;
   }

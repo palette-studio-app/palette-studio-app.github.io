@@ -1,5 +1,5 @@
 /* Palette Studio service worker — offline shell and tool pages. */
-const VERSION = "palette-studio-2026-12-03T11:43:25.852Z";
+const VERSION = "palette-studio-2026-12-03T17:47:32.597Z";
 const ASSETS = [
   "/",
   "/tools/",
@@ -97,7 +97,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== location.origin) return;
 
-  if (request.mode === "navigate") {
+  const networkFirst = request.mode === "navigate" || request.destination === "script" || request.destination === "style";
+  if (networkFirst) {
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -105,7 +106,12 @@ self.addEventListener("fetch", (event) => {
           caches.open(VERSION).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
+        .catch(async () => {
+          const hit = await caches.match(request);
+          if (hit) return hit;
+          if (request.mode === "navigate") return (await caches.match("/")) || new Response("Offline", { status: 503 });
+          return new Response("", { status: 504 });
+        })
     );
     return;
   }

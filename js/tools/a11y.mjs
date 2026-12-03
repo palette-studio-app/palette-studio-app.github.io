@@ -153,6 +153,7 @@ function mountColorBlind(root) {
     wrap.className = "panel panel-soft";
     wrap.innerHTML = `<div class="panel-head"><h3>${label}</h3></div>`;
     canvas.style.maxWidth = "100%";
+    canvas.style.height = "auto";
     canvas.style.borderRadius = "8px";
     wrap.append(canvas);
     return wrap;
@@ -352,7 +353,7 @@ function mountAccessibleGenerator(root) {
   const wrap = document.createElement("div");
   wrap.className = "panel";
   wrap.innerHTML = '<div class="panel-head"><h3>Palette</h3></div>';
-  wrap.append(box.el);
+  wrap.append(box);
   root.append(wrap);
   make();
 }

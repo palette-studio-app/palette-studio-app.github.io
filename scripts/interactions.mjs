@@ -132,6 +132,12 @@ check(Boolean(searchInput), "search modal opens");
 searchInput.value = "contrast";
 searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
 check(document.querySelectorAll("#searchResults a").length >= 1, "search filters tools");
+searchInput.value = "accessibility";
+searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
+check(document.querySelectorAll("#searchResults a").length >= 1, "search matches category names");
+searchInput.value = "zzzz-no-tool";
+searchInput.dispatchEvent(new window.Event("input", { bubbles: true }));
+check(Boolean(document.querySelector("#searchResults .search-empty")), "search reports an empty result");
 StudioUI.closeSearch();
 check(document.getElementById("toolSearch").closest(".search-modal").hidden === true, "search closes");
 
@@ -196,6 +202,53 @@ setInput(cvInput, "oklch(62% 0.22 274)");
 await wait(320);
 check(root.querySelector("[data-pv-hex]").textContent.startsWith("#"), "converter parses OKLCH");
 check(root.querySelectorAll("[data-formats] .pill").length >= 10, "converter lists every format");
+const formatIcon = root.querySelector("[data-formats] .pill svg");
+check(Boolean(formatIcon && formatIcon.getAttribute("width") === "16" && formatIcon.getAttribute("height") === "16"), "format row icons carry explicit dimensions");
+check(root.querySelectorAll("[data-formats] .pill").length === root.querySelectorAll("[data-formats] .pill svg").length, "every format row has a copy icon");
+const fmtPill = root.querySelector("[data-formats] .fmt-pill");
+check(Boolean(fmtPill && fmtPill.querySelector(".fmt-value")), "format values use a dedicated wrapping element");
+check(Boolean(fmtPill && fmtPill.querySelector(".fmt-value").textContent.startsWith("#")), "format values render readable text");
+check(Boolean(fmtPill && fmtPill.getAttribute("aria-label").includes("Copy HEX")), "format rows announce the copied value");
+
+root = freshRoot();
+colorModule.tools["color-names"].mount(root);
+const nmSearch = root.querySelector("#nmSearch");
+setInput(nmSearch, "tomato");
+await wait(220);
+check(root.querySelectorAll("[data-search-results] .color-tile").length >= 1, "names search finds Tomato");
+check(root.querySelector("[data-search-results]").textContent.toLowerCase().includes("tomato"), "names search labels the match");
+check(nmSearch.closest(".panel").contains(root.querySelector("[data-search-results]")), "names search results sit beside the search field");
+const nmTiles = root.querySelectorAll("[data-search-results] .color-tile");
+check(nmTiles.length >= 1 && nmTiles[0].querySelector(".ct-hex").textContent.startsWith("#"), "names results render readable swatch tiles");
+const nmPicked = nmTiles[0].dataset.pick;
+nmTiles[0].dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelector("[data-base] input[type=text]").value === nmPicked, "names result applies the named color");
+
+root = freshRoot();
+colorModule.tools["shades-generator"].mount(root);
+check(root.querySelectorAll(".scale-row .step").length === 11, "shades generator renders 11 steps");
+check(root.querySelector(".scale-row .step .sh").textContent.startsWith("#"), "shade steps show hex values");
+
+root = freshRoot();
+colorModule.tools["similar-colors"].mount(root);
+check(root.querySelectorAll("[data-grid] .color-tile").length >= 4, "similar colors renders matches");
+
+root = freshRoot();
+colorModule.tools["color-wheel"].mount(root);
+check(root.querySelectorAll("[data-formats] .pill").length >= 10, "color wheel shows every format");
+
+root = freshRoot();
+paletteModule.tools["random-color"].mount(root);
+const randomBefore = root.querySelector("[data-hex]").textContent;
+root.querySelector("[data-gen]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelector("[data-hex]").textContent !== randomBefore, "random color generates a new value");
+
+root = freshRoot();
+paletteModule.tools["text-palette"].mount(root);
+const textBefore = root.querySelector(".pbar .hex").textContent;
+setInput(root.querySelector("#tpText"), "Ocean studio");
+await wait(260);
+check(root.querySelector(".pbar .hex").textContent !== textBefore, "text palette responds to new text");
 
 root = freshRoot();
 colorModule.tools["color-mixer"].mount(root);
@@ -215,6 +268,12 @@ root.querySelector("[data-del]").dispatchEvent(new window.Event("click", { bubbl
 check(root.querySelectorAll(".stop-row").length === 2, "gradient delete-stop works");
 check(root.querySelector("[data-css]").textContent.includes("linear-gradient"), "gradient CSS is generated");
 
+root = freshRoot();
+gradientModule.tools["gradient-explorer"].mount(root);
+const gradientCards = root.querySelectorAll("[data-grid] .grad-card").length;
+setInput(root.querySelector("[data-search]"), "sunset");
+check(root.querySelectorAll("[data-grid] .grad-card").length <= gradientCards, "gradient search filters the gallery");
+
 const designModule = await import(pathToFileURL(path.join(ROOT, "js/tools/design.mjs")).href);
 root = freshRoot();
 designModule.tools["palette-visualizer"].mount(root);
@@ -227,6 +286,12 @@ root = freshRoot();
 designModule.tools["tailwind-colors"].mount(root);
 check(root.querySelectorAll("[data-scale] .step").length === 11, "Tailwind scale has 11 steps");
 check(root.querySelector("[data-code]").textContent.includes("brand"), "Tailwind v3 config renders");
+
+root = freshRoot();
+designModule.tools["font-pairing"].mount(root);
+const pairingBefore = root.querySelector(".pp-eyebrow").textContent;
+root.querySelector("[data-shuffle]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelector(".pp-eyebrow").textContent !== pairingBefore, "font pairing shuffle changes the pair");
 
 const imageModule = await import(pathToFileURL(path.join(ROOT, "js/tools/image.mjs")).href);
 root = freshRoot();
@@ -255,15 +320,20 @@ check(Boolean(root.querySelector("[data-backup-export]")), "library backup tab r
 const gridHost = document.createElement("div");
 gridHost.innerHTML = `<div data-cat-filters><button data-cat="all">All</button><button data-cat="palette">Palette</button><button data-cat="image">Image</button></div>
   <input data-tool-search />
-  <div class="tool-grid"><a class="tool-card" data-cat="palette" data-name="palette generator">Palette</a><a class="tool-card" data-cat="image" data-name="image resizer">Image</a></div>
+  <div class="tool-grid"><a class="tool-card reveal" data-cat="palette" data-name="palette generator">Palette</a><a class="tool-card reveal" data-cat="image" data-name="image resizer">Image</a></div>
   <div data-tool-empty hidden></div>`;
 document.body.append(gridHost);
 const filter = await import(pathToFileURL(path.join(ROOT, "js/tool-filter.mjs")).href);
 filter.initToolFilter(gridHost);
 gridHost.querySelector('[data-cat="image"]').dispatchEvent(new window.Event("click", { bubbles: true }));
 check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 1, "category filter hides other cards");
+check(gridHost.querySelector(".tool-card:not([hidden])").classList.contains("is-in"), "filtered cards are revealed immediately");
 setInput(gridHost.querySelector("[data-tool-search]"), "palette");
 check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 0, "search and category filters combine");
+check(gridHost.querySelector("[data-tool-empty]").textContent.includes("No tool matches"), "empty state explains a failed search");
+setInput(gridHost.querySelector("[data-tool-search]"), "image");
+gridHost.querySelector('[data-cat="all"]').dispatchEvent(new window.Event("click", { bubbles: true }));
+check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 1, "clearing the category keeps the search match");
 
 /* ---------- library save actions on palette and gradient tools ---------- */
 root = freshRoot();
@@ -292,6 +362,30 @@ const savedBeforePair = JSON.parse(localStorage.getItem("palette-studio:saved:v2
 root.querySelector("[data-save-pair]").dispatchEvent(new window.Event("click", { bubbles: true }));
 const savedAfterPair = JSON.parse(localStorage.getItem("palette-studio:saved:v2") || "[]");
 check(savedAfterPair.length === savedBeforePair + 1 && savedAfterPair[0].colors.length === 2, "contrast pair saves both colors");
+
+root = freshRoot();
+a11yModule.tools["palette-accessibility"].mount(root);
+check(root.querySelectorAll("[data-matrix] tbody tr").length >= 3, "palette audit renders a contrast matrix");
+root.querySelector("[data-preset]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll("[data-matrix] tbody tr").length >= 3, "palette audit preset refreshes the matrix");
+root.querySelector("[data-fix]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll("[data-fixes] .swatch-chip").length >= 3, "palette audit renders suggested fixes");
+
+root = freshRoot();
+a11yModule.tools["accessible-color-generator"].mount(root);
+check(root.querySelectorAll("[data-checks] .pass-item").length === 5, "accessible generator verifies five contrast pairs");
+check(root.querySelector("[data-score]").textContent.includes("/5"), "accessible generator reports a pass score");
+check(root.querySelectorAll(".pbar").length === 6, "accessible generator shows its palette bars");
+
+root = freshRoot();
+a11yModule.tools["color-blindness-simulator"].mount(root);
+check(root.querySelectorAll("[data-results] .panel").length === 5, "CVD simulator renders original plus four simulations");
+
+root = freshRoot();
+paletteModule.tools["ai-palette-generator"].mount(root);
+check(root.querySelectorAll(".pbar").length === 5, "AI palette tool renders the suggested palette");
+root.querySelector("[data-run]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(root.querySelectorAll(".pbar").length === 5, "AI palette tool regenerates the palette");
 
 console.log(`\n${assertions} assertions · ${failures.length} failed`);
 if (failures.length) {
