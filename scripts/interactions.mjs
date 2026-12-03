@@ -224,6 +224,24 @@ const nmPicked = nmTiles[0].dataset.pick;
 nmTiles[0].dispatchEvent(new window.Event("click", { bubbles: true }));
 check(root.querySelector("[data-base] input[type=text]").value === nmPicked, "names result applies the named color");
 
+// The extended dictionary is lazy-loaded, so give the dynamic import time.
+await wait(900);
+const nameLabelCount = Number((root.querySelector("[data-name-label]")?.textContent || "").replace(/[^0-9]/g, ""));
+check(nameLabelCount >= 10000, "names search loads more than ten thousand color names");
+setInput(nmSearch, "potato");
+await wait(220);
+const potatoNames = Array.from(root.querySelectorAll("[data-search-results] .ct-name")).map((el) => el.textContent.toLowerCase());
+check(potatoNames.some((text) => text.includes("potato")), "names search finds Potato names in the extended dictionary");
+setInput(nmSearch, "tomaot");
+await wait(220);
+check(root.querySelector("[data-search-results]").textContent.toLowerCase().includes("tomato"), "names search handles a common misspelling");
+setInput(nmSearch, "sky blue");
+await wait(220);
+check(root.querySelectorAll("[data-search-results] .color-tile").length >= 1, "names search matches multiple words");
+setInput(nmSearch, "");
+await wait(220);
+check(!root.querySelector("[data-search-results] .color-tile"), "empty names search shows guidance instead of results");
+
 root = freshRoot();
 colorModule.tools["shades-generator"].mount(root);
 check(root.querySelectorAll(".scale-row .step").length === 11, "shades generator renders 11 steps");

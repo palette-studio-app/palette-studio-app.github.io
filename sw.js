@@ -1,5 +1,5 @@
 /* Palette Studio service worker — offline shell and tool pages. */
-const VERSION = "palette-studio-2026-12-03T17:51:17.700Z";
+const VERSION = "palette-studio-2026-12-03T18:48:46.250Z";
 const ASSETS = [
   "/",
   "/tools/",
@@ -27,6 +27,7 @@ const ASSETS = [
   "/js/tools/image.mjs",
   "/js/tools/a11y.mjs",
   "/js/tools/design.mjs",
+  "/js/color-name-data.mjs",
   "/favicon.svg",
   "/site.webmanifest",
   "/og-image.png",

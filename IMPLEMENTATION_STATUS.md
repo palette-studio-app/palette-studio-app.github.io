@@ -39,7 +39,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - The service worker revalidates pages, scripts and styles, deletes old cache versions and reloads a controlled page once after an update.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
-`node scripts/interactions.mjs` — **105 assertions**, all passing:
+`node scripts/interactions.mjs` — **110 assertions**, all passing:
 
 - HEX/RGB/HSL/CMYK/OKLCH parsing, invalid-input rejection, black/white 21:1 contrast, AAA result and CVD output.
 - Harmony generation returns the requested count of distinct, valid hex colors.
@@ -56,6 +56,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Locked swatches keep their color and lock state across regeneration.
 - Category filter and text search combine correctly, show an explanatory empty state and reveal matched cards.
 - Format rows render a wrapping value plus a fixed-size copy icon; the color-name search keeps its results beside the field and scrolls them above the mobile keyboard.
+- The color-name finder merges the 148 CSS keywords with a lazy-loaded 31,945-name MIT-licensed dictionary (32,093 total). It matches partial words, multiple words, hex values and common misspellings, and returns ranked suggestions instead of a dead end; “potato” finds real Potato names.
 
 ### Manual/structural review
 

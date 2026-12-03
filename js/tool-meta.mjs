@@ -343,20 +343,22 @@ export const TOOLS = [
     category: "color",
     module: "color",
     icon: "tag",
-    title: "Color Names Finder — Closest Named Color to Any Hex",
+    title: "Color Names Finder — 32,000+ Named Colors & Closest Match",
     description:
-      "Find the closest CSS color names and human-friendly descriptions for any hex value, ranked by perceptual distance in OKLab.",
-    keywords: ["color name finder", "name that color", "hex to color name", "closest color name"],
+      "Search 32,000+ color names or find the closest CSS name to any hex, ranked by perceptual distance in OKLab.",
+    keywords: ["color name finder", "name that color", "hex to color name", "closest color name", "color dictionary"],
     intro:
-      "Got a hex code and need a name? This tool compares your color against the CSS named colors in OKLab and ranks the closest matches.",
+      "Search a 32,000+ name color dictionary or paste a hex to see the closest CSS names in OKLab. Partial words, common misspellings and hex values all return results.",
     features: [
+      f("32,000+ names", "A large public-domain and MIT-licensed name dictionary."),
+      f("Fuzzy search", "Partial words and common misspellings still find matches."),
       f("Perceptual ranking", "OKLab distance, not raw RGB."),
-      f("CSS color names", "The full standardized named-color list."),
       f("Human description", "A generated name such as “Deep teal”."),
-      f("One-click copy", "Copy the hex or the name."),
+      f("One-click copy", "Copy the hex or apply the name to the picker."),
     ],
     faq: [
       { q: "What is the CSS named color list?", a: "The 148 color keywords defined by CSS Color Module Level 4, including rebeccapurple, tomato and steelblue." },
+      { q: "Where do the extra color names come from?", a: "The expanded dictionary is the MIT-licensed color-name-list by David Aerne, which aggregates descriptive names from several public sources. It is loaded only when you open this tool." },
     ],
   },
   {

@@ -31,10 +31,12 @@
     "seagreen:2e8b57,seashell:fff5ee,sienna:a0522d,silver:c0c0c0,skyblue:87ceeb," +
     "slateblue:6a5acd,slategray:708090,snow:fffafa,springgreen:00ff7f,steelblue:4682b4," +
     "tan:d2b48c,teal:008080,thistle:d8bfd8,tomato:ff6347,turquoise:40e0d0," +
-    "violet:ee82ee,wheat:f5deb3,white:ffffff,whitesmoke:f5f5f5,yellow:ffff00,yellowgreen:9acd32"
+    "violet:ee82ee,wheat:f5deb3,white:ffffff,whitesmoke:f5f5f5,yellow:ffff00,yellowgreen:9acd32," +
+    "grey:808080,darkgrey:a9a9a9,darkslategrey:2f4f4f,dimgrey:696969,lightgrey:d3d3d3," +
+    "lightslategrey:778899,slategrey:708090"
   ).split(",").map(function (pair) {
     var p = pair.split(":");
-    return { name: p[0].replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }), hex: "#" + p[1].toUpperCase() };
+    return { name: p[0].replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }), hex: "#" + p[1].toUpperCase(), source: "css" };
   });
 
   var PALETTES = [

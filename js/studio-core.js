@@ -240,9 +240,9 @@
     var dL = x.L - y.L, da = x.a - y.a, db = x.b - y.b;
     return Math.sqrt(dL * dL + da * da + db * db);
   }
-  function nearestNamed(hex, count) {
+  function nearestNamed(hex, count, list) {
     count = count || 5;
-    return NAMED.map(function (n) { return { name: n.name, hex: n.hex, d: distance(hex, n.hex) }; })
+    return (list || NAMED).map(function (n) { return { name: n.name, hex: n.hex, source: n.source || "css", d: distance(hex, n.hex) }; })
       .sort(function (a, b) { return a.d - b.d; }).slice(0, count);
   }
   function contrast(a, b) { return CM.contrast ? CM.contrast(a, b) : 1; }

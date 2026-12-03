@@ -5,6 +5,84 @@ import { S, D, $, colorField, sliderField, selectField, resultBox } from "./comm
 const CM = window.ColorMath;
 const P = window.Palette;
 
+/* ---------- expanded color-name search ---------- */
+const NAME_RESULT_LIMIT = 60;
+let extraNamesPromise = null;
+
+function normalizeName(value) {
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9#]+/g, " ")
+    .trim();
+}
+
+function loadExtraNames() {
+  if (!extraNamesPromise) {
+    extraNamesPromise = import("../color-name-data.mjs")
+      .then((mod) => String(mod.COLOR_NAMES || "").split("\n").map((line) => {
+        const tab = line.indexOf("\t");
+        if (tab < 1) return null;
+        const name = line.slice(0, tab).trim();
+        const hex = line.slice(tab + 1).trim().toUpperCase();
+        if (!name || !/^#[0-9A-F]{6}$/.test(hex)) return null;
+        return { name, hex, key: normalizeName(name) };
+      }).filter(Boolean))
+      .catch(() => []);
+  }
+  return extraNamesPromise;
+}
+
+function nameMatchScore(key, q) {
+  if (!key || !q) return 99;
+  if (key === q) return 0;
+  if (key.startsWith(q)) return 1;
+  if (key.startsWith(q + " ") || key.endsWith(" " + q) || key.includes(" " + q + " ")) return 2;
+  if (key.includes(q)) return 3;
+  const parts = q.split(" ").filter(Boolean);
+  if (parts.length > 1 && parts.every((part) => key.includes(part))) return 4;
+  return 99;
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  // Optimal string alignment: counts an adjacent transposition ("tomaot")
+  // as one edit, so typos rank the intended name above unrelated words.
+  let prev2 = null;
+  let prev = new Array(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    const curr = new Array(b.length + 1);
+    curr[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let value = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (prev2 && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, prev2[j - 2] + 1);
+      }
+      curr[j] = value;
+    }
+    prev2 = prev;
+    prev = curr;
+  }
+  return prev[b.length];
+}
+
+function fuzzyNameScore(item, q) {
+  const max = q.length <= 4 ? 1 : 2;
+  let best = 99;
+  if (Math.abs(item.key.length - q.length) <= max + 6) best = Math.min(best, editDistance(q, item.key));
+  for (const word of item.key.split(" ")) {
+    if (!word || Math.abs(word.length - q.length) > max) continue;
+    best = Math.min(best, editDistance(q, word));
+    if (best === 0) break;
+  }
+  return best <= max ? best : 99;
+}
+
 function formatsGrid(hex, alpha = 1) {
   const formats = [
     ["hex", "HEX"], ["hexa", "HEXA"], ["rgb", "RGB"], ["hsl", "HSL"], ["hsv", "HSV / HSB"],
@@ -288,15 +366,35 @@ function mountMixer(root) {
 
 /* ---------- 15. names ---------- */
 function mountNames(root) {
+  const CSS_NAMES = (D.NAMED || []).map((n) => ({ ...n, source: "css" }));
+  const items = [];
+  const seen = new Set();
+  function addNames(list, source) {
+    let added = 0;
+    for (const n of list) {
+      const key = n.key || normalizeName(n.name);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      items.push({ name: n.name, hex: String(n.hex).toUpperCase(), key, source: n.source || source });
+      added++;
+    }
+    return added;
+  }
+  addNames(CSS_NAMES, "css");
+  const cssCount = items.length;
+  let extraCount = 0;
+  let extrasReady = false;
+  let query = "";
+
   root.innerHTML = `
     <div class="split">
       <div class="panel tool-stack">
         <div data-base></div>
-        <div class="field"><label for="nmSearch">Search the CSS color list</label>
-          <input class="input" id="nmSearch" type="search" placeholder="e.g. teal, tomato, rebeccapurple" autocomplete="off" />
+        <div class="field"><label for="nmSearch" data-name-label>Search ${items.length} color names</label>
+          <input class="input" id="nmSearch" type="search" placeholder="Try potato, sky blue, coffee or #ff6347" autocomplete="off" enterkeyhint="search" />
         </div>
-        <div data-search-results aria-live="polite"><p class="note">Type to filter the 148 CSS named colors.</p></div>
-        <p class="note">Ranking uses Euclidean distance in OKLab, which tracks perceived similarity better than raw RGB distance.</p>
+        <div data-search-results aria-live="polite"><p class="note">Type a name, a word or a hex value. Searches names, partial words, common misspellings and hex codes.</p></div>
+        <p class="note" data-name-source>Includes the ${cssCount} CSS keywords. The extended name dictionary loads in the background.</p>
         <div class="quick-colors" data-quick></div>
       </div>
       <div class="tool-stack">
@@ -322,25 +420,103 @@ function mountNames(root) {
         <span class="ct-hex">${m.hex}</span><span class="ct-name">${S.esc(m.name)} · ${m.d.toFixed(3)}</span>
       </button>`).join("");
   }
+
   const searchInput = $("#nmSearch", root);
   const searchResults = $("[data-search-results]", root);
-  function search() {
-    const q = searchInput.value.trim().toLowerCase();
-    if (!q) { searchResults.innerHTML = '<p class="note">Type to filter the 148 CSS named colors.</p>'; return; }
-    const list = D.NAMED.filter((n) => n.name.toLowerCase().includes(q) || n.hex.toLowerCase().includes(q)).slice(0, 12);
-    searchResults.innerHTML = list.length
-      ? `<p class="note search-count">${list.length} match${list.length === 1 ? "" : "es"} for “${S.esc(searchInput.value.trim())}”</p><div class="color-grid">${list.map((n) => `<button class="color-tile" type="button" data-pick="${n.hex}" title="Use ${S.esc(n.name)} ${n.hex}" aria-label="Use ${S.esc(n.name)} ${n.hex}" style="background:${n.hex};color:${S.textOn(n.hex)}"><span class="ct-hex">${n.hex}</span><span class="ct-name">${S.esc(n.name)}</span></button>`).join("")}</div>`
-      : `<p class="note">No matching named color for “${S.esc(searchInput.value.trim())}”.</p>`;
-    if (list.length) {
-      // On phones the on-screen keyboard can cover the results. Scroll the
-      // first row into view as soon as a match exists.
-      setTimeout(() => {
-        if (typeof searchResults.scrollIntoView === "function") {
-          searchResults.scrollIntoView({ block: "nearest", behavior: "smooth" });
-        }
-      }, 30);
+  const nameLabel = $("[data-name-label]", root);
+  const sourceNote = $("[data-name-source]", root);
+
+  function updateCounts() {
+    nameLabel.textContent = `Search ${items.length.toLocaleString()} color names`;
+    sourceNote.textContent = extrasReady
+      ? `Includes the ${cssCount} CSS keywords plus ${extraCount.toLocaleString()} extended names from the color-name-list dictionary (MIT). The closest matches on the right are ranked in OKLab.`
+      : `Includes the ${cssCount} CSS keywords. Loading the extended name dictionary…`;
+  }
+
+  function hexQuery(raw) {
+    const cleaned = raw.replace(/^#/, "");
+    const looks = /^[0-9a-f]{3}([0-9a-f]{3})?([0-9a-f]{2})?$/i.test(cleaned) && (raw.startsWith("#") || /[0-9]/.test(cleaned));
+    if (!looks) return null;
+    let h = cleaned.toLowerCase();
+    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    if (h.length === 8) h = h.slice(0, 6);
+    return h.length === 6 ? "#" + h.toUpperCase() : null;
+  }
+
+  function rank(raw) {
+    const q = normalizeName(raw);
+    if (!q) return { list: [], mode: "empty", total: 0 };
+    const direct = [];
+    for (const item of items) {
+      const s = nameMatchScore(item.key, q);
+      if (s < 99) direct.push({ item, s });
+    }
+    if (direct.length) {
+      direct.sort((a, b) => a.s - b.s || a.item.key.length - b.item.key.length || a.item.name.localeCompare(b.item.name));
+      return { list: direct.slice(0, NAME_RESULT_LIMIT).map((x) => x.item), mode: "match", total: direct.length };
+    }
+    let fuzzy = [];
+    for (const item of items) {
+      const d = fuzzyNameScore(item, q);
+      if (d < 99) fuzzy.push({ item, d });
+    }
+    if (fuzzy.length) {
+      fuzzy.sort((a, b) => a.d - b.d || a.item.key.length - b.item.key.length || a.item.name.localeCompare(b.item.name));
+      return { list: fuzzy.slice(0, 12).map((x) => x.item), mode: "fuzzy", total: fuzzy.length };
+    }
+    // Last resort: nearest spellings regardless of edit distance, so the
+    // panel always suggests something instead of a dead end.
+    const near = [];
+    for (const item of items) {
+      let best = 99;
+      for (const word of item.key.split(" ")) {
+        if (!word || Math.abs(word.length - q.length) > 4) continue;
+        best = Math.min(best, editDistance(q, word));
+      }
+      if (best < 99) near.push({ item, d: best });
+    }
+    near.sort((a, b) => a.d - b.d || a.item.key.length - b.item.key.length || a.item.name.localeCompare(b.item.name));
+    return { list: near.slice(0, 12).map((x) => x.item), mode: "near", total: near.length };
+  }
+
+  function renderList(list, meta) {
+    const tiles = list.map((n) => {
+      const source = n.source === "css" ? "" : " · extended";
+      return `<button class="color-tile" type="button" data-pick="${n.hex}" title="Use ${S.esc(n.name)} ${n.hex}${source}" aria-label="Use ${S.esc(n.name)} ${n.hex}" style="background:${n.hex};color:${S.textOn(n.hex)}"><span class="ct-hex">${n.hex}</span><span class="ct-name">${S.esc(n.name)}${source}</span></button>`;
+    }).join("");
+    searchResults.innerHTML = `<p class="note search-count">${meta}</p><div class="color-grid">${tiles}</div>`;
+    // On phones the on-screen keyboard can cover the results. Scroll the
+    // first row into view as soon as a match exists.
+    if (typeof searchResults.scrollIntoView === "function") {
+      setTimeout(() => searchResults.scrollIntoView({ block: "nearest", behavior: "smooth" }), 30);
     }
   }
+
+  function search() {
+    const raw = searchInput.value.trim();
+    query = raw;
+    if (!raw) {
+      searchResults.innerHTML = '<p class="note">Type a name, a word or a hex value. Searches names, partial words, common misspellings and hex codes.</p>';
+      return;
+    }
+    const h = hexQuery(raw);
+    if (h) {
+      renderList(S.nearestNamed(h, 12, items), `Closest names to ${h}`);
+      return;
+    }
+    const result = rank(raw);
+    if (!result.list.length) {
+      searchResults.innerHTML = '<p class="note">No color names are loaded yet. Give the dictionary a moment and try again.</p>';
+      return;
+    }
+    const label = result.mode === "match"
+      ? `${result.total.toLocaleString()} name${result.total === 1 ? "" : "s"} match “${S.esc(raw)}”`
+      : result.mode === "fuzzy"
+        ? `No exact name for “${S.esc(raw)}” — showing ${result.list.length} close spelling${result.list.length === 1 ? "" : "s"}`
+        : `No close name for “${S.esc(raw)}” — showing the nearest spellings`;
+    renderList(result.list, label);
+  }
+
   searchInput.addEventListener("input", S.debounce(search, 120));
   searchInput.addEventListener("search", search);
   searchInput.addEventListener("keydown", (e) => {
@@ -355,6 +531,14 @@ function mountNames(root) {
     field.set(hex, true);
     render();
     toast(`Using ${hex.toUpperCase()}`);
+  });
+
+  updateCounts();
+  loadExtraNames().then((extra) => {
+    extraCount = addNames(extra, "extended");
+    extrasReady = true;
+    updateCounts();
+    if (query) search();
   });
   render();
 }

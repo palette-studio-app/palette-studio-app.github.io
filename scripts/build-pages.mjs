@@ -725,7 +725,7 @@ Sitemap: ${SITE.url}/sitemap.xml
     "/js/tools-index.mjs", "/js/library.mjs", "/js/pwa.js", "/js/db.mjs",
     "/js/tools/common.mjs", "/js/tools/palette.mjs", "/js/tools/color.mjs",
     "/js/tools/gradient.mjs", "/js/tools/image.mjs", "/js/tools/a11y.mjs",
-    "/js/tools/design.mjs",
+    "/js/tools/design.mjs", "/js/color-name-data.mjs",
     "/favicon.svg", "/site.webmanifest", "/og-image.png",
     "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png",
     ...TOOLS.map((t) => `/tools/${t.slug}/`),
