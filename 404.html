@@ -1,7 +1,5 @@
 <!doctype html>
 <html lang="en">
-<!doctype html>
-<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,11 +21,12 @@
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<meta name="theme-color" content="#fbfaf7" />
+<meta name="theme-color" content="#f7f5f0" />
 <script src="/js/pwa.js" defer></script>
+<script>(function(){try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("palette-studio:theme");if(t!=="light"&&t!=="dark"&&t!=="system")t="system";d.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m&&(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)))m.setAttribute("content","#0b0d11");var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.setAttribute("data-motion","lite")}catch(e){}})();</script>
 <link rel="stylesheet" href="/styles/tokens.css" />
 <link rel="stylesheet" href="/styles/site.css" />
-<link rel="stylesheet" href="/styles/tools.css" />
+
 
 </head>
 <body>

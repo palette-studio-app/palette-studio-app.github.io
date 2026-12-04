@@ -40,6 +40,27 @@ const toolsIndexHtml = fs.readFileSync(path.join(ROOT, "tools/index.html"), "utf
 check(toolsIndexHtml.includes('/js/tools-index.mjs'), "tool index page loads its module");
 const toolFilterJs = fs.readFileSync(path.join(ROOT, "js/tool-filter.mjs"), "utf8");
 check(toolFilterJs.includes('classList.add("is-in")'), "tool filter reveals filtered cards");
+const siteCss = fs.readFileSync(path.join(ROOT, "styles/site.css"), "utf8");
+check((home.match(/<!doctype html>/gi) || []).length === 1, "homepage has exactly one doctype");
+check((home.match(/<html\b/gi) || []).length === 1, "homepage has exactly one html root");
+check(home.includes("data-wall-shuffle"), "homepage has a keyboard-accessible wall shuffle control");
+check((home.match(/class="wall-chip"/g) || []).length === 16, "hero wall renders sixteen chips");
+check(!home.includes("/styles/tools.css"), "homepage ships only the CSS it uses");
+check(toolsIndexHtml.includes("/styles/tools.css"), "tool index loads the workspace stylesheet");
+check(home.includes('style="--i:'), "homepage tool cards stagger their reveal");
+check(home.includes('data-motion="lite"') || home.includes('setAttribute("data-motion","lite")'), "pages boot the low-power/reduced-motion variant");
+check(home.indexOf("setAttribute(\"data-theme\"") < home.indexOf("/styles/tokens.css"), "stored theme is applied before stylesheets paint");
+check(tokensCss.includes('html[data-theme="dark"]'), "dark theme tokens are defined");
+check(siteCss.includes("prefers-reduced-motion"), "shared CSS honours reduced motion");
+check(siteCss.includes("safe-area-inset"), "layout respects safe-area insets");
+check(siteCss.includes("@container"), "shared CSS ships a container query");
+check(!/@import\s+url\(\s*["']?https?:/.test(siteCss + tokensCss + toolsCss), "no remote font imports");
+for (const file of ["index.html", "tools/index.html", "library/index.html", "404.html"]) {
+  const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+  check((html.match(/<!doctype html>/gi) || []).length === 1, `${file}: exactly one doctype`);
+  check((html.match(/<html\b/gi) || []).length === 1, `${file}: exactly one html root`);
+  check(html.includes('name="viewport"'), `${file}: viewport meta`);
+}
 
 for (const tool of TOOLS) {
   const file = path.join(ROOT, "tools", tool.slug, "index.html");
@@ -47,6 +68,7 @@ for (const tool of TOOLS) {
   if (!fs.existsSync(file)) continue;
   const html = fs.readFileSync(file, "utf8");
   check(html.includes(`<h1>${escHtml(tool.name)}</h1>`), `${tool.slug}: H1`);
+  check((html.match(/<!doctype html>/gi) || []).length === 1, `${tool.slug}: exactly one doctype`);
   check(html.includes(`<title>${escHtml(tool.title)}</title>`), `${tool.slug}: title`);
   check(html.includes(`rel="canonical" href="${SITE.url}/tools/${tool.slug}/"`), `${tool.slug}: canonical`);
   check(html.includes('id="toolRoot"'), `${tool.slug}: mount root`);

@@ -12,25 +12,30 @@ document.addEventListener("click", (event) => {
   location.href = `/tools/gradient-generator/#from=${from}&to=${to}&angle=${angle}`;
 });
 
-/* Recolour the hero wall chips on a long press / double click — a small,
-   discoverable toy that never blocks the main calls to action. */
+/* Recolour the hero wall chips from the shuffle button or a double click —
+   a small, discoverable toy that never blocks the main calls to action. */
 const wall = document.querySelector(".palette-wall");
 if (wall) {
   wall.style.cursor = "pointer";
-  wall.addEventListener("dblclick", () => {
-    const hues = [235, 24, 152, 190, 48, 285];
-    wall.querySelectorAll(".wall-chip").forEach((chip, i) => {
-      const hue = hues[(i + Math.floor(Math.random() * hues.length)) % hues.length];
-      const sat = 55 + Math.random() * 30;
-      const light = 32 + Math.random() * 42;
-      const hex = hslToHex(hue, sat, light);
-      chip.style.background = hex;
-      const label = chip.querySelector("span");
-      if (label) label.textContent = hex.toUpperCase();
-    });
-    StudioUI.toast("Wall recoloured");
-  });
   wall.title = "Double-click to recolour the wall";
+  wall.addEventListener("dblclick", recolourWall);
+  const shuffle = document.querySelector("[data-wall-shuffle]");
+  if (shuffle) shuffle.addEventListener("click", recolourWall);
+}
+
+function recolourWall() {
+  if (!wall) return;
+  const hues = [235, 24, 152, 190, 48, 285];
+  wall.querySelectorAll(".wall-chip").forEach((chip, i) => {
+    const hue = hues[(i + Math.floor(Math.random() * hues.length)) % hues.length];
+    const sat = 55 + Math.random() * 30;
+    const light = 32 + Math.random() * 42;
+    const hex = hslToHex(hue, sat, light);
+    chip.style.background = hex;
+    const label = chip.querySelector("span");
+    if (label) label.textContent = hex.toUpperCase();
+  });
+  StudioUI.toast("Wall recoloured");
 }
 
 function hslToHex(h, s, l) {

@@ -1,6 +1,6 @@
 # Implementation status
 
-Last verified: 2026-12-03
+Last verified: 2026-12-04
 
 This document separates **implemented and tested** behaviour from **not measured** claims. It is updated alongside the code rather than used as marketing copy.
 
@@ -27,9 +27,12 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ### Automated
 
-`node scripts/smoke.mjs` — **711 assertions**, all passing:
+`node scripts/smoke.mjs` — **777 assertions**, all passing:
 
 - Homepage has title, canonical, JSON-LD, tool grid and at least 40 tool cards.
+- Generated pages have exactly one doctype and one `<html>` root, a viewport meta and no remote font imports.
+- The homepage boots the stored theme and low-power/reduced-motion variant before the stylesheets paint, renders 16 hero chips, exposes a keyboard-accessible wall shuffle button and staggers card reveals.
+- The homepage ships only `tokens.css` + `site.css`; tool pages and the index also load `tools.css`.
 - Every tool page exists, has the correct H1, title, canonical, `toolRoot`, loader, JSON-LD, FAQ schema, known script order and static feature copy.
 - Tool index, library, 404, sitemap, robots, manifest, service worker, icons and OG image exist.
 - Sitemap contains all 40 tool routes.
@@ -39,7 +42,7 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - The service worker revalidates pages, scripts and styles, deletes old cache versions and reloads a controlled page once after an update.
 - Canvas is stubbed because jsdom does not implement it; draw calls and image processing are therefore not byte-verified.
 
-`node scripts/interactions.mjs` — **110 assertions**, all passing:
+`node scripts/interactions.mjs` — **114 assertions**, all passing:
 
 - HEX/RGB/HSL/CMYK/OKLCH parsing, invalid-input rejection, black/white 21:1 contrast, AAA result and CVD output.
 - Harmony generation returns the requested count of distinct, valid hex colors.
@@ -57,12 +60,26 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Category filter and text search combine correctly, show an explanatory empty state and reveal matched cards.
 - Format rows render a wrapping value plus a fixed-size copy icon; the color-name search keeps its results beside the field and scrolls them above the mobile keyboard.
 - The color-name finder merges the 148 CSS keywords with a lazy-loaded 31,945-name MIT-licensed dictionary (32,093 total). It matches partial words, multiple words, hex values and common misspellings, and returns ranked suggestions instead of a dead end; “potato” finds real Potato names.
+- The hero wall shuffle button recolours the chips, keeps readable hex labels and confirms with a toast.
+- Copy controls animate a confirmation state without blocking the clipboard write.
+
+### Redesign and performance pass (2026-12-04)
+
+- Replaced the cream/indigo token set with a color-first studio palette: deeper indigo/violet/magenta/amber gradients, tinted category cards, softer radii and layered shadows. Light, dark and `system` themes share the same tokens.
+- Rebuilt the homepage hero, stat strip, tool grid and galleries on CSS Grid, with a 2×2 bento feature card on wide screens and a 4/2/1-column responsive progression.
+- Enlarged interactive swatches, palette bars, color tiles and scale steps; added context-aware hover, copy-pop, lock and save feedback; added visible focus rings and 44px-class controls on coarse pointers.
+- Added native-only motion: reveal staggering, wall entrance, dot pulse, toast/menu/modal springs, theme cross-fade, and a `data-motion="lite"` variant that drops backdrop blur, decorative glows and hover transforms for low-memory, data-saver or reduced-motion devices.
+- Added an early inline bootstrap that applies the stored theme and `data-motion` before first paint, preventing a light-theme flash and a light browser chrome flash.
+- Split CSS by route: the homepage and 404 no longer download `tools.css`. Gzip CSS payload for the homepage is about **10.6 KB** (tokens + site) versus **12.4 KB** before; tool pages are about **16.4 KB**.
+- Fixed the duplicated `<!doctype html><html>` wrapper in every generated page and the mismatched `</p>` in the tool-page `<noscript>` block.
+- No remote fonts, images or animation libraries were added; decorative overflow is clipped and layout-shifting `content-visibility` is not used.
 
 ### Manual/structural review
 
 - Responsive breakpoints exist for the header, hero, tool split layouts, palette bars, galleries, visualizer, library and project panes.
+- Static review at 320–2560px breakpoints: grid minimums collapse before they can exceed the viewport, decorative glows are clipped by `overflow: hidden`, and safe-area insets protect the footer and toasts. This is source-level reasoning, not a pixel-measured browser pass.
 - Format rows collapse to one column on narrow phones and long values wrap instead of overlapping the copy icon.
-- `prefers-reduced-motion` disables decorative animation.
+- `prefers-reduced-motion` disables decorative animation, and the `lite` motion variant also removes backdrop blur, decorative glows and hover transforms.
 - Absolute internal links were checked against generated files; no missing routes or assets were found.
 - Exports were inspected for structure and MIME type in the automated suite; downloaded files were not opened in third-party design software.
 
@@ -76,7 +93,8 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ## Not measured (do not claim)
 
-- Lighthouse/PageSpeed scores, Core Web Vitals, or byte-level performance budgets.
+- Lighthouse/PageSpeed scores, Core Web Vitals, or byte-level performance budgets. No Chromium/Lighthouse runtime was attached, so no score is claimed.
+- Real-browser visual regression or pixel-accurate layout at each breakpoint. jsdom has no layout engine; responsive checks above are source-level.
 - Screen-reader certification or full WCAG conformance audit. The tools calculate WCAG contrast correctly, but the site itself has not been formally audited.
 - Cross-browser matrix testing. Verification ran in Node with jsdom; real Safari/Firefox/Chrome rendering was not automated here.
 - Pixel-accurate visual regression on mobile devices.

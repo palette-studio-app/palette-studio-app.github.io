@@ -120,10 +120,14 @@ const CLASSIC_SCRIPTS = `<script src="/color.js"></script>
 const PWA = `<link rel="manifest" href="/site.webmanifest" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<meta name="theme-color" content="#fbfaf7" />
+<meta name="theme-color" content="#f7f5f0" />
 <script src="/js/pwa.js" defer></script>`;
 
-function head({ title, description, canonical, image = "/og-image.png", extra = "" }) {
+/* Runs before the stylesheets paint so a stored dark theme never flashes
+   light, and so low-power / reduced-motion devices get the calm variant. */
+const EARLY_BOOT = `<script>(function(){try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("palette-studio:theme");if(t!=="light"&&t!=="dark"&&t!=="system")t="system";d.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m&&(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)))m.setAttribute("content","#0b0d11");var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.setAttribute("data-motion","lite")}catch(e){}})();</script>`;
+
+function head({ title, description, canonical, image = "/og-image.png", extra = "", toolStyles = true }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -145,15 +149,17 @@ function head({ title, description, canonical, image = "/og-image.png", extra = 
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${SITE.url}${image}" />
 ${PWA}
+${EARLY_BOOT}
 <link rel="stylesheet" href="/styles/tokens.css" />
 <link rel="stylesheet" href="/styles/site.css" />
-<link rel="stylesheet" href="/styles/tools.css" />
+${toolStyles ? '<link rel="stylesheet" href="/styles/tools.css" />' : ""}
 ${extra}
 </head>`;
 }
 
-function toolCard(t, extraClass = "") {
-  return `<a class="tool-card ${extraClass}" href="/tools/${t.slug}/" data-cat="${t.category}" data-name="${esc((t.name + " " + t.description + " " + t.keywords.join(" ")).toLowerCase())}">
+function toolCard(t, extraClass = "", index = null) {
+  const stagger = index == null ? "" : ` style="--i:${Math.min(index, 12)}"`;
+  return `<a class="tool-card ${extraClass}"${stagger} href="/tools/${t.slug}/" data-cat="${t.category}" data-name="${esc((t.name + " " + t.description + " " + t.keywords.join(" ")).toLowerCase())}">
     <span class="tile">${icon(t.icon)}</span>
     <h3>${esc(t.name)}</h3>
     <p>${esc(t.description.split(".")[0])}.</p>
@@ -198,18 +204,17 @@ function buildHome() {
   const wallColors = [];
   wallPalettes.forEach((p) => p.colors.slice(0, 3).forEach((c) => wallColors.push(c)));
   const columns = [[], [], [], []];
-  wallColors.slice(0, 20).forEach((c, i) => columns[i % 4].push(c));
+  wallColors.slice(0, 16).forEach((c, i) => columns[i % 4].push(c));
 
   const gallery = D.PALETTES.slice(12, 20);
   const gradients = D.GRADIENTS.slice(0, 8);
   const categories = CATEGORIES;
 
-  const body = `<!doctype html>
-<html lang="en">
-${head({
+  const body = `${head({
     title: "Palette Studio — 40 Free Color Tools for Designers & Developers",
     description: SITE.description,
     canonical: SITE.url + "/",
+    toolStyles: false,
   })}
 <body>
 ${header("/")}
@@ -230,8 +235,11 @@ ${header("/")}
           <span>${icon("check-circle")} Works offline</span>
         </div>
       </div>
-      <div class="palette-wall" aria-hidden="true">
-        ${columns.map((col) => `<div class="wall-col">${col.map((c, i) => `<div class="wall-chip" style="background:${c};animation-delay:${(i * 55)}ms"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
+      <div class="wall-wrap">
+        <div class="palette-wall" aria-hidden="true">
+          ${columns.map((col) => `<div class="wall-col">${col.map((c, i) => `<div class="wall-chip" style="background:${c};animation-delay:${(i * 55)}ms"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
+        </div>
+        <button class="wall-shuffle" type="button" data-wall-shuffle aria-label="Shuffle the hero color wall">${icon("shuffle")} Shuffle colors</button>
       </div>
     </div>
   </section>
@@ -263,7 +271,7 @@ ${header("/")}
         <label class="tool-search-field">${icon("search")}<input type="search" placeholder="Search tools…" data-tool-search aria-label="Search tools on this page" /></label>
       </div>
       <div class="tool-grid" data-tool-grid>
-        ${TOOLS.map((t) => toolCard(t, "reveal")).join("")}
+        ${TOOLS.map((t, i) => toolCard(t, "reveal", i)).join("")}
       </div>
       <div class="empty-state" data-tool-empty hidden>No tool matches that search. Try “gradient”, “contrast” or “image”.</div>
     </div>
@@ -414,9 +422,7 @@ ${jsonLd({
 
 /* ---------- /tools/ index ---------- */
 function buildToolIndex() {
-  const body = `<!doctype html>
-<html lang="en">
-${head({
+  const body = `${head({
     title: "All 40 Color Tools — Palette Studio",
     description: "Browse every free Palette Studio tool: palettes, color conversion, gradients, image utilities, WCAG accessibility, fonts and developer exports.",
     canonical: SITE.url + "/tools/",
@@ -462,9 +468,7 @@ function buildToolPage(t) {
   const category = CATEGORIES.find((c) => c.id === t.category);
   const related = relatedTools(t.slug, 4);
   const steps = t.features.slice(0, 3);
-  const body = `<!doctype html>
-<html lang="en">
-${head({
+  const body = `${head({
     title: t.title,
     description: t.description,
     canonical: `${SITE.url}/tools/${t.slug}/`,
@@ -529,7 +533,7 @@ ${header("/tools/")}
         <span class="workspace-note">${icon("shield")} Runs locally in your browser</span>
       </div>
       <div id="toolRoot"><p class="note">Loading the workspace…</p></div>
-      <noscript><div class="empty-state">This tool needs JavaScript. Every calculation runs in your browser; nothing is uploaded.</p></div></noscript>
+      <noscript><div class="empty-state">This tool needs JavaScript. Every calculation runs in your browser; nothing is uploaded.</div></noscript>
     </section>
 
     <div class="tool-body">
@@ -588,9 +592,7 @@ ${CLASSIC_SCRIPTS}
 
 /* ---------- library ---------- */
 function buildLibrary() {
-  const body = `<!doctype html>
-<html lang="en">
-${head({
+  const body = `${head({
     title: "Your Library — Saved Palettes, Gradients & Projects",
     description: "Open your saved palettes, favourite colors, gradients, projects and recent tools. Rename, duplicate, export, back up and restore — all stored on your device.",
     canonical: SITE.url + "/library/",
@@ -643,12 +645,11 @@ ${CLASSIC_SCRIPTS}
 
 /* ---------- 404 ---------- */
 function build404() {
-  const body = `<!doctype html>
-<html lang="en">
-${head({
+  const body = `${head({
     title: "Page not found — Palette Studio",
     description: "That page does not exist. Browse all 40 Palette Studio color tools instead.",
     canonical: SITE.url + "/404.html",
+    toolStyles: false,
   })}
 <body>
 ${header("")}
@@ -700,7 +701,7 @@ Sitemap: ${SITE.url}/sitemap.xml
     scope: "/",
     display: "standalone",
     orientation: "any",
-    background_color: "#fbfaf7",
+    background_color: "#f7f5f0",
     theme_color: "#4F46E5",
     categories: ["design", "productivity", "utilities"],
     icons: [

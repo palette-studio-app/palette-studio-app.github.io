@@ -1,7 +1,5 @@
 <!doctype html>
 <html lang="en">
-<!doctype html>
-<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -23,8 +21,9 @@
 <link rel="manifest" href="/site.webmanifest" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-<meta name="theme-color" content="#fbfaf7" />
+<meta name="theme-color" content="#f7f5f0" />
 <script src="/js/pwa.js" defer></script>
+<script>(function(){try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("palette-studio:theme");if(t!=="light"&&t!=="dark"&&t!=="system")t="system";d.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m&&(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)))m.setAttribute("content","#0b0d11");var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.setAttribute("data-motion","lite")}catch(e){}})();</script>
 <link rel="stylesheet" href="/styles/tokens.css" />
 <link rel="stylesheet" href="/styles/site.css" />
 <link rel="stylesheet" href="/styles/tools.css" />
@@ -90,7 +89,7 @@
         <span class="workspace-note"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1 1 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Runs locally in your browser</span>
       </div>
       <div id="toolRoot"><p class="note">Loading the workspace…</p></div>
-      <noscript><div class="empty-state">This tool needs JavaScript. Every calculation runs in your browser; nothing is uploaded.</p></div></noscript>
+      <noscript><div class="empty-state">This tool needs JavaScript. Every calculation runs in your browser; nothing is uploaded.</div></noscript>
     </section>
 
     <div class="tool-body">

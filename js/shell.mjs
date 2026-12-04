@@ -72,6 +72,7 @@ export function icon(name, cls = "") {
 
 /* ---------- theme ---------- */
 const THEME_KEY = "palette-studio:theme";
+let themeTimer = 0;
 function getTheme() {
   try { return localStorage.getItem(THEME_KEY) || "system"; } catch { return "system"; }
 }
@@ -81,7 +82,7 @@ function applyTheme(theme) {
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {
     const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
-    meta.setAttribute("content", dark ? "#0d0f12" : "#fbfaf7");
+    meta.setAttribute("content", dark ? "#0b0d11" : "#f7f5f0");
   }
   $$("[data-theme-toggle]").forEach((b) => {
     const dark = theme === "dark" || (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -94,7 +95,11 @@ function applyTheme(theme) {
 function cycleTheme() {
   const current = document.documentElement.getAttribute("data-theme") || "system";
   const next = current === "light" ? "dark" : current === "dark" ? "system" : "light";
+  const root = document.documentElement;
+  root.classList.add("theme-changing");
   applyTheme(next);
+  clearTimeout(themeTimer);
+  themeTimer = setTimeout(() => root.classList.remove("theme-changing"), 320);
   toast(`Theme: ${next}`);
 }
 
@@ -347,6 +352,10 @@ function initShell() {
     const b = e.target.closest("[data-copy]");
     if (!b) return;
     copy(b.getAttribute("data-copy"), "Copied");
+    b.classList.remove("is-copied");
+    void b.offsetWidth;
+    b.classList.add("is-copied");
+    setTimeout(() => b.classList.remove("is-copied"), 420);
   });
   // reveal on scroll
   const reveals = $$(".reveal");

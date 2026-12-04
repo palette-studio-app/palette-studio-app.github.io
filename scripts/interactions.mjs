@@ -353,6 +353,14 @@ setInput(gridHost.querySelector("[data-tool-search]"), "image");
 gridHost.querySelector('[data-cat="all"]').dispatchEvent(new window.Event("click", { bubbles: true }));
 check(gridHost.querySelectorAll(".tool-card:not([hidden])").length === 1, "clearing the category keeps the search match");
 
+/* ---------- copy feedback ---------- */
+const copyBtn = document.createElement("button");
+copyBtn.type = "button";
+copyBtn.setAttribute("data-copy", "#ABCDEF");
+document.body.append(copyBtn);
+copyBtn.dispatchEvent(new window.Event("click", { bubbles: true }));
+check(copyBtn.classList.contains("is-copied"), "copy buttons animate their confirmation");
+
 /* ---------- library save actions on palette and gradient tools ---------- */
 root = freshRoot();
 paletteModule.tools["explore-palettes"].mount(root);
@@ -404,6 +412,19 @@ paletteModule.tools["ai-palette-generator"].mount(root);
 check(root.querySelectorAll(".pbar").length === 5, "AI palette tool renders the suggested palette");
 root.querySelector("[data-run]").dispatchEvent(new window.Event("click", { bubbles: true }));
 check(root.querySelectorAll(".pbar").length === 5, "AI palette tool regenerates the palette");
+
+/* ---------- homepage wall shuffle ---------- */
+const wallHost = document.createElement("div");
+wallHost.innerHTML = `<div class="palette-wall"><div class="wall-col"><div class="wall-chip" style="background:#111111"><span>#111111</span></div></div></div>
+  <button type="button" data-wall-shuffle aria-label="Shuffle the hero color wall">Shuffle</button>`;
+document.body.append(wallHost);
+await import(pathToFileURL(path.join(ROOT, "js/home.mjs")).href);
+const wallChip = wallHost.querySelector(".wall-chip");
+const beforeWall = wallChip.style.background;
+wallHost.querySelector("[data-wall-shuffle]").dispatchEvent(new window.Event("click", { bubbles: true }));
+check(wallChip.style.background !== beforeWall, "wall shuffle recolours the hero chips");
+check(wallChip.querySelector("span").textContent.startsWith("#"), "wall shuffle keeps a readable hex label");
+check(Boolean(document.querySelector(".toast-stack .toast")), "wall shuffle confirms with a toast");
 
 console.log(`\n${assertions} assertions · ${failures.length} failed`);
 if (failures.length) {
