@@ -21,6 +21,7 @@ function check(condition, message) {
 /* ---------- static pages ---------- */
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 check(home.includes("<title>Palette Studio"), "homepage has a title");
+check(home.includes('<meta name="google-site-verification" content="8XhfWcZQ3GC0F6YSnK3W2I08DDoK9tNWwvQeIaf5ntc" />'), "homepage keeps Google Search Console verification");
 check(home.includes('rel="canonical" href="' + SITE.url + '/"'), "homepage canonical");
 check(home.includes("application/ld+json"), "homepage has JSON-LD");
 check(home.includes("data-tool-grid"), "homepage has a tool grid");

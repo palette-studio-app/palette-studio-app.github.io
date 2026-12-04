@@ -27,9 +27,9 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ### Automated
 
-`node scripts/smoke.mjs` — **777 assertions**, all passing:
+`node scripts/smoke.mjs` — **778 assertions**, all passing:
 
-- Homepage has title, canonical, JSON-LD, tool grid and at least 40 tool cards.
+- Homepage has title, canonical, JSON-LD, tool grid and at least 40 tool cards, plus the Google Search Console verification meta tag.
 - Generated pages have exactly one doctype and one `<html>` root, a viewport meta and no remote font imports.
 - The homepage boots the stored theme and low-power/reduced-motion variant before the stylesheets paint, renders 16 hero chips, exposes a keyboard-accessible wall shuffle button and staggers card reveals.
 - The homepage ships only `tokens.css` + `site.css`; tool pages and the index also load `tools.css`.

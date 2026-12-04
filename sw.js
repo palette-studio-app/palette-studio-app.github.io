@@ -1,5 +1,5 @@
 /* Palette Studio service worker — offline shell and tool pages. */
-const VERSION = "palette-studio-2026-12-04T01:49:48.425Z";
+const VERSION = "palette-studio-2026-12-04T18:10:24.241Z";
 const ASSETS = [
   "/",
   "/tools/",

@@ -127,7 +127,9 @@ const PWA = `<link rel="manifest" href="/site.webmanifest" />
    light, and so low-power / reduced-motion devices get the calm variant. */
 const EARLY_BOOT = `<script>(function(){try{var d=document.documentElement;d.classList.add("js");var t=localStorage.getItem("palette-studio:theme");if(t!=="light"&&t!=="dark"&&t!=="system")t="system";d.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m&&(t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches)))m.setAttribute("content","#0b0d11");var c=navigator.connection||{};if(matchMedia("(prefers-reduced-motion: reduce)").matches||c.saveData||(navigator.deviceMemory&&navigator.deviceMemory<=2))d.setAttribute("data-motion","lite")}catch(e){}})();</script>`;
 
-function head({ title, description, canonical, image = "/og-image.png", extra = "", toolStyles = true }) {
+const GOOGLE_SITE_VERIFICATION = "8XhfWcZQ3GC0F6YSnK3W2I08DDoK9tNWwvQeIaf5ntc";
+
+function head({ title, description, canonical, image = "/og-image.png", extra = "", toolStyles = true, verifyGoogle = false }) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -148,6 +150,7 @@ function head({ title, description, canonical, image = "/og-image.png", extra = 
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="${SITE.url}${image}" />
+${verifyGoogle ? `<meta name="google-site-verification" content="${GOOGLE_SITE_VERIFICATION}" />` : ""}
 ${PWA}
 ${EARLY_BOOT}
 <link rel="stylesheet" href="/styles/tokens.css" />
@@ -215,6 +218,7 @@ function buildHome() {
     description: SITE.description,
     canonical: SITE.url + "/",
     toolStyles: false,
+    verifyGoogle: true,
   })}
 <body>
 ${header("/")}
