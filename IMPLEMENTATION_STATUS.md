@@ -1,5 +1,7 @@
 # Implementation status
 
+Live site: **https://pstudio.dpdns.org/**
+
 Last verified: 2026-12-04
 
 This document separates **implemented and tested** behaviour from **not measured** claims. It is updated alongside the code rather than used as marketing copy.
