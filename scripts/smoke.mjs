@@ -22,6 +22,12 @@ function check(condition, message) {
 const home = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 check(home.includes("<title>Palette Studio"), "homepage has a title");
 check(home.includes('<meta name="google-site-verification" content="8XhfWcZQ3GC0F6YSnK3W2I08DDoK9tNWwvQeIaf5ntc" />'), "homepage keeps Google Search Console verification");
+const googleVerifyFile = path.join(ROOT, "google47e0d65e7e9d935f.html");
+check(fs.existsSync(googleVerifyFile), "Google site verification file exists");
+check(
+  fs.existsSync(googleVerifyFile) && fs.readFileSync(googleVerifyFile, "utf8").trim() === "google-site-verification: google47e0d65e7e9d935f.html",
+  "Google site verification file has the expected content",
+);
 check(home.includes('rel="canonical" href="' + SITE.url + '/"'), "homepage canonical");
 check(home.includes("application/ld+json"), "homepage has JSON-LD");
 check(home.includes("data-tool-grid"), "homepage has a tool grid");
