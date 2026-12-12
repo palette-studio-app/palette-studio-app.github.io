@@ -311,6 +311,13 @@ function ensureSearch() {
   return searchModal;
 }
 function openSearch() {
+  const menu = $("#siteMenu");
+  if (menu && !menu.hidden) {
+    menu.classList.remove("is-open");
+    menu.hidden = true;
+    document.documentElement.classList.remove("menu-open");
+    $$("[data-menu-open]").forEach((b) => b.setAttribute("aria-expanded", "false"));
+  }
   const m = ensureSearch();
   m.hidden = false;
   const input = m._input;
@@ -319,6 +326,157 @@ function openSearch() {
   setTimeout(() => input.focus(), 30);
 }
 function closeSearch() { if (searchModal) searchModal.hidden = true; }
+
+/* ---------- floating site menu ---------- */
+function initSiteMenu() {
+  const menu = $("#siteMenu");
+  if (!menu) return;
+  const panel = $(".site-menu-panel", menu);
+  const openers = $$("[data-menu-open]");
+  let lastFocus = null;
+  let closeTimer = 0;
+  const calm = () =>
+    document.documentElement.getAttribute("data-motion") === "lite" ||
+    (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  function focusables() {
+    if (!panel) return [];
+    return $$('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])', panel)
+      .filter((el) => el.getAttribute("aria-hidden") !== "true");
+  }
+  function open() {
+    if (!menu.hidden) return;
+    lastFocus = document.activeElement;
+    clearTimeout(closeTimer);
+    menu.hidden = false;
+    void menu.offsetWidth;
+    menu.classList.add("is-open");
+    document.documentElement.classList.add("menu-open");
+    openers.forEach((b) => b.setAttribute("aria-expanded", "true"));
+    document.addEventListener("keydown", onKey);
+    requestAnimationFrame(() => {
+      const first = $(".menu-close", menu) || focusables()[0];
+      if (first && first.focus) first.focus();
+    });
+  }
+  function finishClose() {
+    if (!menu.classList.contains("is-open")) menu.hidden = true;
+  }
+  function close() {
+    if (menu.hidden) return;
+    menu.classList.remove("is-open");
+    document.documentElement.classList.remove("menu-open");
+    openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
+    document.removeEventListener("keydown", onKey);
+    clearTimeout(closeTimer);
+    if (calm()) finishClose();
+    else closeTimer = setTimeout(finishClose, 380);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function onKey(event) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const list = focusables();
+    if (!list.length) return;
+    const first = list[0];
+    const last = list[list.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  openers.forEach((button) => button.addEventListener("click", open));
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest("[data-menu-close]")) close();
+  });
+  menu.querySelectorAll("[data-search-open]").forEach((button) => {
+    button.addEventListener("click", () => {
+      menu.classList.remove("is-open");
+      menu.hidden = true;
+      document.documentElement.classList.remove("menu-open");
+      openers.forEach((b) => b.setAttribute("aria-expanded", "false"));
+    });
+  });
+  menu.querySelectorAll('a[href^="#"]').forEach((link) => link.addEventListener("click", close));
+}
+
+/* ---------- scroll state, parallax, magnetic buttons ---------- */
+function initHeaderState() {
+  const header = $("[data-header]");
+  if (!header) return;
+  const update = () => header.classList.toggle("is-scrolled", window.scrollY > 8);
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+}
+
+function calmMotion() {
+  return (
+    document.documentElement.getAttribute("data-motion") === "lite" ||
+    (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches)
+  );
+}
+
+function initParallax() {
+  const items = $$("[data-parallax]");
+  if (!items.length || calmMotion()) return;
+  const layers = items.map((el) => ({
+    el,
+    speed: parseFloat(el.getAttribute("data-parallax")) || 0,
+    top: 0,
+    height: 0,
+  }));
+  let frame = 0;
+  function measure() {
+    layers.forEach((layer) => {
+      layer.el.style.transform = "";
+      const rect = layer.el.getBoundingClientRect();
+      layer.top = rect.top + window.scrollY;
+      layer.height = rect.height;
+    });
+  }
+  function update() {
+    frame = 0;
+    const center = window.scrollY + window.innerHeight / 2;
+    layers.forEach((layer) => {
+      const offset = (layer.top + layer.height / 2 - center) * layer.speed * -1;
+      layer.el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
+    });
+  }
+  function request() {
+    if (!frame) frame = requestAnimationFrame(update);
+  }
+  measure();
+  update();
+  window.addEventListener("scroll", request, { passive: true });
+  window.addEventListener("resize", () => {
+    measure();
+    request();
+  });
+}
+
+function initMagnetic() {
+  if (calmMotion()) return;
+  if (typeof matchMedia === "function" && !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  $$("[data-magnetic]").forEach((el) => {
+    el.addEventListener("pointermove", (event) => {
+      const rect = el.getBoundingClientRect();
+      const x = (event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2 || 1);
+      const y = (event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2 || 1);
+      el.style.transform = `translate(${(x * 7).toFixed(1)}px, ${(y * 6).toFixed(1)}px)`;
+    });
+    const reset = () => { el.style.transform = ""; };
+    el.addEventListener("pointerleave", reset);
+    el.addEventListener("blur", reset);
+  });
+}
 
 /* ---------- init ---------- */
 function initShell() {
@@ -369,6 +527,10 @@ function initShell() {
   } else {
     reveals.forEach((el) => el.classList.add("is-in"));
   }
+  initHeaderState();
+  initSiteMenu();
+  initParallax();
+  initMagnetic();
   const year = $("[data-year]");
   if (year) year.textContent = String(new Date().getFullYear());
 }

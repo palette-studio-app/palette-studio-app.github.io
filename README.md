@@ -92,12 +92,13 @@ Palette Studio is deliberately boring infrastructure: static files, native brows
 | `js/home.mjs`, `js/library.mjs` | Homepage and library behaviour |
 | `scripts/build-pages.mjs` | Static site generator |
 | `scripts/smoke.mjs`, `scripts/interactions.mjs` | jsdom verification suites |
-| `styles/` | Design tokens, site layout and tool components |
+| `styles/` | Design tokens, editorial shell, homepage sections and tool components |
 | `IMPLEMENTATION_STATUS.md` | Verified behavior, limitations and unmeasured claims |
+| `CHANGELOG.md` | Release notes, starting with the 2026-12-12 editorial redesign |
 
 ## Quality
 
-- **778** structural and accessibility assertions across the generated pages and all 40 mounted workspaces.
+- **780** structural and accessibility assertions across the generated pages and all 40 mounted workspaces.
 - **114** interaction assertions covering color parsing, contrast, palette generation, exports, locking, filtering, library writes and representative controls.
 - Generated pages are checked for valid document structure, canonical URLs, structured data, labelled controls and explicit icon dimensions.
 - No Lighthouse score, Core Web Vitals result or formal WCAG certification is claimed. `IMPLEMENTATION_STATUS.md` records exactly what has and has not been measured.

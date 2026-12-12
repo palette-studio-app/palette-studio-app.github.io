@@ -32,8 +32,8 @@
 </head>
 <body data-tool="gradient-explorer">
 <a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap header-inner">
+<header class="site-header" data-header>
+  <div class="wrap wrap-wide header-inner">
     <a class="logo" href="/" aria-label="Palette Studio home">
       <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
   <rect x="2" y="2" width="13" height="13" rx="3.4" fill="#4F46E5"/>
@@ -41,7 +41,7 @@
   <rect x="2" y="17" width="13" height="13" rx="3.4" fill="#10B981"/>
   <rect x="17" y="17" width="13" height="13" rx="3.4" fill="#EC4899"/>
 </svg>
-      <span>Palette Studio<small>Color tools</small></span>
+      <span>Palette Studio<small>Colour tools</small></span>
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="/tools/" aria-current="page">All tools</a><a href="/tools/explore-palettes/">Explore</a><a href="/tools/contrast-checker/">Accessibility</a><a href="/library/">Library</a><a href="/studio/">Studio</a>
@@ -51,17 +51,39 @@
         <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Search tools</span><kbd>Ctrl K</kbd>
       </button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
-      <button class="icon-btn mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
-    </div>
-  </div>
-  <div class="mobile-nav" id="mobileNav" hidden>
-    <div class="wrap">
-      <a href="/tools/">All tools</a><a href="/tools/explore-palettes/">Explore</a><a href="/tools/contrast-checker/">Accessibility</a><a href="/library/">Library</a><a href="/studio/">Studio</a>
-      <a href="/tools/gradient-generator/">Gradients</a>
-      <a href="/tools/image-palette/">Image tools</a>
     </div>
   </div>
 </header>
+<button class="menu-orb" type="button" data-menu-open aria-expanded="false" aria-controls="siteMenu" aria-label="Open the site menu"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button>
+<div class="site-menu" id="siteMenu" hidden>
+  <div class="site-menu-scrim" data-menu-close></div>
+  <div class="site-menu-panel" role="dialog" aria-modal="true" aria-labelledby="siteMenuTitle">
+    <div class="wrap wrap-wide site-menu-head">
+      <a class="logo" href="/" id="siteMenuTitle" aria-label="Palette Studio home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+  <rect x="2" y="2" width="13" height="13" rx="3.4" fill="#4F46E5"/>
+  <rect x="17" y="2" width="13" height="13" rx="3.4" fill="#F59E0B"/>
+  <rect x="2" y="17" width="13" height="13" rx="3.4" fill="#10B981"/>
+  <rect x="17" y="17" width="13" height="13" rx="3.4" fill="#EC4899"/>
+</svg><span>Palette Studio<small>Colour tools</small></span></a>
+      <button class="menu-close" type="button" data-menu-close>Close <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+    </div>
+    <nav class="wrap wrap-wide site-menu-links" aria-label="Full site menu">
+      <a href="/tools/"><small>01</small><span>All 40 tools</span><span class="sr-only">— The complete directory</span></a><a href="/tools/explore-palettes/"><small>02</small><span>Explore palettes</span><span class="sr-only">— Curated colour sets</span></a><a href="/tools/color-palette-generator/"><small>03</small><span>Palette generator</span><span class="sr-only">— Start from one colour</span></a><a href="/tools/gradient-generator/"><small>04</small><span>Gradient studio</span><span class="sr-only">— Build CSS gradients</span></a><a href="/tools/contrast-checker/"><small>05</small><span>Accessibility</span><span class="sr-only">— Contrast that holds up</span></a><a href="/library/"><small>06</small><span>Your library</span><span class="sr-only">— Saved on this device</span></a>
+    </nav>
+    <div class="wrap wrap-wide site-menu-foot">
+      <div>
+        <div class="menu-cats" aria-label="Tool categories">
+          <a href="/tools/#palette">Palette tools</a><a href="/tools/#color">Color & analysis</a><a href="/tools/#gradient">Gradient tools</a><a href="/tools/#image">Image & graphics</a><a href="/tools/#a11y">Accessibility</a><a href="/tools/#design">Design & developer</a>
+        </div>
+        <p class="menu-note">Forty free, private colour tools. No account, no uploads, no tracking — everything runs in your browser.</p>
+      </div>
+      <div class="inline">
+        <button class="btn btn-sm" type="button" data-search-open><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Search tools</button>
+        <button class="btn btn-sm" type="button" data-theme-toggle><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Theme</button>
+      </div>
+    </div>
+  </div>
+</div>
 <main id="main">
   <section class="tool-hero">
     <div class="wrap">
@@ -137,18 +159,22 @@
     </div>
   </div>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="logo" href="/" aria-label="Palette Studio home"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-  <rect x="2" y="2" width="13" height="13" rx="3.4" fill="#4F46E5"/>
-  <rect x="17" y="2" width="13" height="13" rx="3.4" fill="#F59E0B"/>
-  <rect x="2" y="17" width="13" height="13" rx="3.4" fill="#10B981"/>
-  <rect x="17" y="17" width="13" height="13" rx="3.4" fill="#EC4899"/>
-</svg><span>Palette Studio<small>Color tools</small></span></a>
-        <p>Free color tools for designers and developers. Forty focused tools, one calm workspace. Free, private and built for the browser.</p>
+<footer class="site-footer" id="footer">
+  <div class="wrap wrap-wide">
+    <div class="footer-top">
+      <div>
+        <a class="footer-wordmark" href="/">Palette <em>Studio</em></a>
+        <div class="footer-swatches" aria-hidden="true">
+          <i style="background:var(--accent)"></i>
+          <i style="background:var(--accent-3)"></i>
+          <i style="background:var(--accent-2)"></i>
+          <i style="background:var(--accent-4)"></i>
+          <i style="background:var(--accent-5)"></i>
+        </div>
       </div>
+      <p class="footer-tag">Free color tools for designers and developers. A quiet, independent studio for colour — free, private and built for the browser.</p>
+    </div>
+    <div class="footer-grid">
       <div class="footer-col">
         <h3>Popular tools</h3>
         <a href="/tools/color-palette-generator/">Palette generator</a>

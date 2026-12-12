@@ -25,17 +25,79 @@ if (wall) {
 
 function recolourWall() {
   if (!wall) return;
-  const hues = [235, 24, 152, 190, 48, 285];
+  const hues = [18, 42, 204, 156, 332, 268];
   wall.querySelectorAll(".wall-chip").forEach((chip, i) => {
     const hue = hues[(i + Math.floor(Math.random() * hues.length)) % hues.length];
-    const sat = 55 + Math.random() * 30;
-    const light = 32 + Math.random() * 42;
+    const sat = 48 + Math.random() * 32;
+    const light = 28 + Math.random() * 44;
     const hex = hslToHex(hue, sat, light);
     chip.style.background = hex;
     const label = chip.querySelector("span");
     if (label) label.textContent = hex.toUpperCase();
   });
+  const caption = document.querySelector(".hero-caption");
+  if (caption) {
+    const strong = caption.querySelector("strong");
+    if (strong) strong.textContent = "Improvised set";
+    const number = caption.querySelectorAll("span")[1];
+    if (number) number.textContent = "Palette no. " + String(1 + Math.floor(Math.random() * 99)).padStart(3, "0");
+  }
   StudioUI.toast("Wall recoloured");
+}
+
+/* Colour lab: swap the stage variables from a curated palette. */
+function inkFor(hex) {
+  const raw = String(hex || "").replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  const channel = (offset) => {
+    const value = parseInt(full.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  return luminance > 0.42 ? "#141312" : "#f4efe4";
+}
+const labStage = document.querySelector("[data-lab-stage]");
+const labButtons = Array.from(document.querySelectorAll("[data-lab]"));
+if (labStage && labButtons.length) {
+  labButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const colors = (button.dataset.colors || "").split(",").filter(Boolean);
+      if (!colors.length) return;
+      const last = colors[colors.length - 1];
+      labStage.style.setProperty("--c1", colors[0]);
+      labStage.style.setProperty("--c2", colors[1] || colors[0]);
+      labStage.style.setProperty("--c3", colors[2] || colors[0]);
+      labStage.style.setProperty("--c4", colors[3] || last);
+      labStage.style.setProperty("--c5", colors[4] || last);
+      labStage.style.setProperty("--lab-ink", inkFor(colors[0]));
+
+      const chips = labStage.querySelector("[data-lab-chips]");
+      if (chips) chips.innerHTML = colors.map((c) => `<code>${c.toUpperCase()}</code>`).join("");
+      const stack = labStage.querySelector(".lab-stack");
+      if (stack) stack.innerHTML = colors.map((c) => `<span style="--c:${c}"></span>`).join("");
+
+      const name = button.dataset.name || "Studio palette";
+      const nameEl = labStage.querySelector("[data-lab-name]");
+      if (nameEl) nameEl.textContent = name;
+      const moodEl = labStage.querySelector("[data-lab-mood]");
+      if (moodEl) moodEl.textContent = button.textContent.trim();
+      const caption = document.querySelector("[data-lab-caption]");
+      if (caption) caption.textContent = name;
+      const count = document.querySelector("[data-lab-count]");
+      if (count) count.textContent = colors.length + " colours";
+      const open = document.querySelector("[data-lab-open]");
+      if (open) open.href = "/tools/color-palette-generator/#palette=" + colors.map((c) => c.slice(1)).join("-");
+
+      labButtons.forEach((item) => {
+        const active = item === button;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      labStage.classList.remove("is-switching");
+      void labStage.offsetWidth;
+      labStage.classList.add("is-switching");
+    });
+  });
 }
 
 function hslToHex(h, s, l) {

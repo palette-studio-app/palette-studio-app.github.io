@@ -2,7 +2,7 @@
 
 Live site: **https://pstudio.dpdns.org/**
 
-Last verified: 2026-12-04
+Last verified: 2026-12-12
 
 This document separates **implemented and tested** behaviour from **not measured** claims. It is updated alongside the code rather than used as marketing copy.
 
@@ -77,10 +77,21 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 - Fixed the duplicated `<!doctype html><html>` wrapper in every generated page and the mismatched `</p>` in the tool-page `<noscript>` block.
 - No remote fonts, images or animation libraries were added; decorative overflow is clipped and layout-shifting `content-visibility` is not used.
 
+### Editorial redesign (2026-12-12)
+
+- Rebuilt the shared shell and homepage around an editorial, colour-first direction: warm paper/ink tokens, a serif display stack, a sticky masthead, a floating circular menu orb and a full-screen navigation overlay with focus trapping, Escape-to-close and scroll locking.
+- Homepage sections: hero with the exact headline “Colour beyond imagination.” and a 16-chip interactive colour wall, four featured tool cards, six collection cards, a four-mood colour lab, a palette/gradient inspiration mosaic, a searchable 40-tool directory, a brand manifesto, FAQ and closing CTA.
+- Colour lab recalculates its display word ink from palette luminance (`inkFor()`), so the large word stays readable on both light and dark palettes; hero shuffle recolours the wall and updates the caption.
+- Motion is transform/opacity only: reveal staggering, text and section reveals, subtle parallax, desktop magnetic buttons, colour-aware card hover and a toast/menu transition. `prefers-reduced-motion` and the `lite` device variant disable non-essential motion; `lite` also forces an opaque header because backdrop blur is removed.
+- Split CSS by route: homepage/404 load `tokens.css` + `site.css` + `editorial.css`; tool pages load `tokens.css` + `site.css` + `tools.css`. Gzip CSS is about **16.5 KB** for the homepage and **16.1 KB** for a tool page. The shared shell is cached across routes.
+- All 40 tools, calculations, routes, exports, SEO metadata, `CNAME`, the Google HTML verification file and the GSC meta tag are preserved; no tool logic was rewritten for the redesign.
+- Fixed footer/shell duplication, removed the now-unused footer brand block, and kept the sticky header and menu orb clear of page content at small widths.
+- Real-browser inspection used headless Chromium/WebDriver at desktop and 390px mobile widths in light and dark themes, including the menu overlay, search modal, tools index, a colour-picker page and the footer. This is screenshot review, not a pixel-diff suite.
+
 ### Manual/structural review
 
 - Responsive breakpoints exist for the header, hero, tool split layouts, palette bars, galleries, visualizer, library and project panes.
-- Static review at 320–2560px breakpoints: grid minimums collapse before they can exceed the viewport, decorative glows are clipped by `overflow: hidden`, and safe-area insets protect the footer and toasts. This is source-level reasoning, not a pixel-measured browser pass.
+- Static review at 320–2560px breakpoints: grid minimums collapse before they can exceed the viewport, decorative glows are clipped by `overflow: hidden`, and safe-area insets protect the footer and toasts. Headless Chromium screenshots at desktop and 390px confirm the main layouts, but there is no automated pixel-diff or per-device matrix.
 - Format rows collapse to one column on narrow phones and long values wrap instead of overlapping the copy icon.
 - `prefers-reduced-motion` disables decorative animation, and the `lite` motion variant also removes backdrop blur, decorative glows and hover transforms.
 - Absolute internal links were checked against generated files; no missing routes or assets were found.
@@ -96,11 +107,10 @@ Each page mounts a real workspace. There are no placeholder or dead buttons: con
 
 ## Not measured (do not claim)
 
-- Lighthouse/PageSpeed scores, Core Web Vitals, or byte-level performance budgets. No Chromium/Lighthouse runtime was attached, so no score is claimed.
-- Real-browser visual regression or pixel-accurate layout at each breakpoint. jsdom has no layout engine; responsive checks above are source-level.
+- Lighthouse/PageSpeed scores and Core Web Vitals field data. No Chromium/Lighthouse runtime was attached, so no score is claimed. The budget targets (Lighthouse ≥90, LCP ≤2.5s, CLS ≤0.1, INP ≤200ms) remain goals, not measured results.
+- Pixel-accurate visual regression across every breakpoint. Headless Chromium screenshots were reviewed at desktop and 390px in light and dark themes; no automated comparison suite exists.
 - Screen-reader certification or full WCAG conformance audit. The tools calculate WCAG contrast correctly, but the site itself has not been formally audited.
-- Cross-browser matrix testing. Verification ran in Node with jsdom; real Safari/Firefox/Chrome rendering was not automated here.
-- Pixel-accurate visual regression on mobile devices.
+- Cross-browser matrix testing. Verification ran in Node with jsdom plus headless Chromium; real Safari/Firefox and physical-device rendering were not automated here.
 
 ## Known follow-ups
 

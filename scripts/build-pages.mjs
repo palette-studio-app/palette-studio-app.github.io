@@ -46,13 +46,22 @@ const NAV = [
   ["/studio/", "Studio"],
 ];
 
+const MENU_LINKS = [
+  ["/tools/", "All 40 tools", "The complete directory"],
+  ["/tools/explore-palettes/", "Explore palettes", "Curated colour sets"],
+  ["/tools/color-palette-generator/", "Palette generator", "Start from one colour"],
+  ["/tools/gradient-generator/", "Gradient studio", "Build CSS gradients"],
+  ["/tools/contrast-checker/", "Accessibility", "Contrast that holds up"],
+  ["/library/", "Your library", "Saved on this device"],
+];
+
 function header(active = "") {
   return `<a class="skip-link" href="#main">Skip to content</a>
-<header class="site-header">
-  <div class="wrap header-inner">
+<header class="site-header" data-header>
+  <div class="wrap wrap-wide header-inner">
     <a class="logo" href="/" aria-label="Palette Studio home">
       ${LOGO_MARK}
-      <span>Palette Studio<small>Color tools</small></span>
+      <span>Palette Studio<small>Colour tools</small></span>
     </a>
     <nav class="nav" aria-label="Primary">
       ${NAV.map(([href, label]) => `<a href="${href}"${active === href ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
@@ -62,27 +71,53 @@ function header(active = "") {
         ${icon("search")}<span>Search tools</span><kbd>Ctrl K</kbd>
       </button>
       <button class="icon-btn" type="button" data-theme-toggle aria-label="Toggle theme">${icon("moon")}</button>
-      <button class="icon-btn mobile-toggle" type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobileNav" aria-label="Open navigation">${icon("menu")}</button>
     </div>
   </div>
-  <div class="mobile-nav" id="mobileNav" hidden>
-    <div class="wrap">
-      ${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join("")}
-      <a href="/tools/gradient-generator/">Gradients</a>
-      <a href="/tools/image-palette/">Image tools</a>
+</header>
+<button class="menu-orb" type="button" data-menu-open aria-expanded="false" aria-controls="siteMenu" aria-label="Open the site menu">${icon("menu")}</button>
+<div class="site-menu" id="siteMenu" hidden>
+  <div class="site-menu-scrim" data-menu-close></div>
+  <div class="site-menu-panel" role="dialog" aria-modal="true" aria-labelledby="siteMenuTitle">
+    <div class="wrap wrap-wide site-menu-head">
+      <a class="logo" href="/" id="siteMenuTitle" aria-label="Palette Studio home">${LOGO_MARK}<span>Palette Studio<small>Colour tools</small></span></a>
+      <button class="menu-close" type="button" data-menu-close>Close ${icon("x")}</button>
+    </div>
+    <nav class="wrap wrap-wide site-menu-links" aria-label="Full site menu">
+      ${MENU_LINKS.map(([href, label, note], i) => `<a href="${href}"><small>0${i + 1}</small><span>${label}</span><span class="sr-only">— ${note}</span></a>`).join("")}
+    </nav>
+    <div class="wrap wrap-wide site-menu-foot">
+      <div>
+        <div class="menu-cats" aria-label="Tool categories">
+          ${CATEGORIES.map((c) => `<a href="/tools/#${c.id}">${c.name}</a>`).join("")}
+        </div>
+        <p class="menu-note">Forty free, private colour tools. No account, no uploads, no tracking — everything runs in your browser.</p>
+      </div>
+      <div class="inline">
+        <button class="btn btn-sm" type="button" data-search-open>${icon("search")} Search tools</button>
+        <button class="btn btn-sm" type="button" data-theme-toggle>${icon("moon")} Theme</button>
+      </div>
     </div>
   </div>
-</header>`;
+</div>`;
 }
 
 function footer() {
-  return `<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div class="footer-brand">
-        <a class="logo" href="/" aria-label="Palette Studio home">${LOGO_MARK}<span>Palette Studio<small>Color tools</small></span></a>
-        <p>${esc(SITE.tagline)}. Forty focused tools, one calm workspace. Free, private and built for the browser.</p>
+  return `<footer class="site-footer" id="footer">
+  <div class="wrap wrap-wide">
+    <div class="footer-top">
+      <div>
+        <a class="footer-wordmark" href="/">Palette <em>Studio</em></a>
+        <div class="footer-swatches" aria-hidden="true">
+          <i style="background:var(--accent)"></i>
+          <i style="background:var(--accent-3)"></i>
+          <i style="background:var(--accent-2)"></i>
+          <i style="background:var(--accent-4)"></i>
+          <i style="background:var(--accent-5)"></i>
+        </div>
       </div>
+      <p class="footer-tag">${esc(SITE.tagline)}. A quiet, independent studio for colour — free, private and built for the browser.</p>
+    </div>
+    <div class="footer-grid">
       <div class="footer-col">
         <h3>Popular tools</h3>
         <a href="/tools/color-palette-generator/">Palette generator</a>
@@ -160,10 +195,11 @@ ${extra}
 </head>`;
 }
 
-function toolCard(t, extraClass = "", index = null) {
+function toolCard(t, extraClass = "", index = null, art = null) {
   const stagger = index == null ? "" : ` style="--i:${Math.min(index, 12)}"`;
   return `<a class="tool-card ${extraClass}"${stagger} href="/tools/${t.slug}/" data-cat="${t.category}" data-name="${esc((t.name + " " + t.description + " " + t.keywords.join(" ")).toLowerCase())}">
     <span class="tile">${icon(t.icon)}</span>
+    ${art ? `<span class="card-art" aria-hidden="true">${art.map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
     <h3>${esc(t.name)}</h3>
     <p>${esc(t.description.split(".")[0])}.</p>
     <span class="card-arrow">${icon("arrow-up-right")}</span>
@@ -201,17 +237,93 @@ const HOME_SEO = `Palette Studio is a complete, browser-based color platform. St
 
 const jsonLd = (obj) => `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 
+/* ---------- homepage helpers ---------- */
+const CATEGORY_LABEL = {
+  palette: "Palettes",
+  color: "Colour & analysis",
+  gradient: "Gradients",
+  image: "Image & graphics",
+  a11y: "Accessibility",
+  design: "Design & code",
+};
+
+function inkFor(hex) {
+  const raw = hex.replace("#", "");
+  const full = raw.length === 3 ? raw.split("").map((c) => c + c).join("") : raw;
+  const channel = (offset) => {
+    const value = parseInt(full.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  const luminance = 0.2126 * channel(0) + 0.7152 * channel(2) + 0.0722 * channel(4);
+  return luminance > 0.42 ? "#141312" : "#f4efe4";
+}
+
+function featuredToolCard(t, { large = false, index = 0, visual = "", note = "", swatches = [] } = {}) {
+  const category = CATEGORIES.find((c) => c.id === t.category);
+  return `<a class="feature-tool${large ? " feature-tool-lg" : ""} reveal" style="--i:${index}" href="/tools/${t.slug}/">
+    <span class="ft-index">${String(index + 1).padStart(2, "0")}</span>
+    <span class="ft-top">${icon(t.icon)} ${esc(CATEGORY_LABEL[t.category] || category?.name || "Tool")}</span>
+    ${visual}
+    ${note ? `<span class="ft-note">${note}</span>` : ""}
+    <span class="ft-body">
+      <h3>${esc(t.name)}</h3>
+      <p>${esc(t.description.split(".")[0])}.</p>
+      <span class="ft-link">Open tool ${icon("arrow-up-right")}</span>
+      ${swatches.length ? `<span class="ft-swatches" aria-hidden="true">${swatches.map((c) => `<i style="background:${c}"></i>`).join("")}</span>` : ""}
+    </span>
+  </a>`;
+}
+
+function collectionCard(c, index, count) {
+  const tints = {
+    palette: "var(--card-peach)",
+    color: "var(--card-lilac)",
+    gradient: "var(--card-sky)",
+    image: "var(--card-mint)",
+    a11y: "var(--card-rose)",
+    design: "var(--card-butter)",
+  };
+  return `<a class="collection reveal" style="--tint:${tints[c.id]};--i:${index}" href="/tools/#${c.id}">
+    <span class="collection-num">${String(index + 1).padStart(2, "0")} — ${esc(c.name)}</span>
+    <span>
+      <h3>${esc(CATEGORY_LABEL[c.id] || c.name)}</h3>
+      <p>${esc(c.blurb)}</p>
+    </span>
+    <span class="collection-foot">
+      <span class="collection-count">${count} tool${count === 1 ? "" : "s"}</span>
+      <span class="collection-arrow">${icon("arrow-up-right")}</span>
+    </span>
+  </a>`;
+}
+
 /* ---------- homepage ---------- */
 function buildHome() {
-  const wallPalettes = D.PALETTES.slice(0, 12);
+  const wallPalettes = D.PALETTES.slice(0, 6);
   const wallColors = [];
   wallPalettes.forEach((p) => p.colors.slice(0, 3).forEach((c) => wallColors.push(c)));
   const columns = [[], [], [], []];
   wallColors.slice(0, 16).forEach((c, i) => columns[i % 4].push(c));
 
-  const gallery = D.PALETTES.slice(12, 20);
-  const gradients = D.GRADIENTS.slice(0, 8);
+  const featured = ["color-palette-generator", "gradient-generator", "image-palette", "contrast-checker"]
+    .map((slug) => TOOL_BY_SLUG[slug]).filter(Boolean);
+  const gallery = D.PALETTES.slice(20, 24);
+  const gradients = D.GRADIENTS.slice(4, 6);
   const categories = CATEGORIES;
+  const paletteByName = (name, fallback) => D.PALETTES.find((p) => p.name === name) || D.PALETTES[fallback];
+  const labSets = [
+    { label: "Sunlit", note: "Warm, tactile, close to skin", palette: paletteByName("Peach Sorbet", 1) },
+    { label: "Coastline", note: "Cool air and mineral greys", palette: paletteByName("Coastal Calm", 0) },
+    { label: "Electric", note: "High-chroma after dark", palette: paletteByName("Berry Studio", 4) },
+    { label: "Soft focus", note: "Quiet, powdery, optimistic", palette: paletteByName("Mint Condition", 14) },
+  ];
+  const firstLab = labSets[0].palette;
+  const featuredBars = (colors) => `<span class="ft-visual" aria-hidden="true"><span class="bars">${colors.map((c) => `<i style="background:${c}"></i>`).join("")}</span></span>`;
+  const firstGradient = D.GRADIENTS[0];
+  const gradientVisual = `<span class="ft-visual is-compact" aria-hidden="true" style="background:linear-gradient(${firstGradient.angle}deg, ${firstGradient.from}, ${firstGradient.to})"></span>`;
+  const contrastVisual = featuredBars(["#151412", "#3d3a35", "#fbf9f3", "#c2401d", "#f0b429"]);
+
+  const tickerWords = ["Palettes", "Gradients", "Contrast", "Colour names", "Image colour", "Tokens", "Harmony", "Accessibility"];
+  const tickerRun = tickerWords.map((word) => `<span>${word} <i>✳</i></span>`).join("");
 
   const body = `${head({
     title: "Palette Studio — 40 Free Color Tools for Designers & Developers",
@@ -219,168 +331,223 @@ function buildHome() {
     canonical: SITE.url + "/",
     toolStyles: false,
     verifyGoogle: true,
+    extra: '<link rel="stylesheet" href="/styles/editorial.css" />',
   })}
 <body>
 ${header("/")}
 <main id="main">
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <span class="eyebrow"><span class="dot"></span>40 tools · no sign-up · offline-ready</span>
-        <h1>Every color tool you need, in one <em>calm studio</em>.</h1>
-        <p class="lede">Generate palettes, convert any color format, build gradients, extract colors from images, verify contrast and ship production code — all locally in your browser.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary btn-lg" href="/tools/color-palette-generator/">${icon("palette")} Start a palette</a>
-          <a class="btn btn-lg" href="/tools/">${icon("grid")} Browse all 40 tools</a>
+  <section class="hero-editorial" aria-labelledby="heroTitle">
+    <div class="hero-ambient" aria-hidden="true">
+      <span class="amb amb-a" data-parallax="0.035"></span>
+      <span class="amb amb-b" data-parallax="0.05"></span>
+      <span class="amb amb-c" data-parallax="0.025"></span>
+      <span class="amb amb-d" data-parallax="0.045"></span>
+    </div>
+    <div class="wrap wrap-wide">
+      <div class="hero-editorial-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker"><span class="dot"></span> Independent colour studio <span class="rule"></span> 40 tools</p>
+          <h1 class="hero-title" id="heroTitle" aria-label="Colour beyond imagination.">
+            <span class="hero-line"><span class="hero-word">Colour</span></span>
+            <span class="hero-line"><span class="hero-word"><em>beyond</em></span></span>
+            <span class="hero-line"><span class="hero-word">imagination.</span></span>
+          </h1>
+          <p class="lede">A free, private studio for palettes, gradients, contrast and every colour in between. Forty real workspaces — no account, no uploads, no noise.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" data-magnetic href="/tools/color-palette-generator/">${icon("palette")} Start a palette</a>
+            <a class="btn btn-lg" data-magnetic href="#tools">${icon("arrow-right")} Explore 40 tools</a>
+          </div>
+          <div class="hero-meta">
+            <span>${icon("check-circle")} Free forever</span>
+            <span>${icon("shield")} Private by design</span>
+            <span>${icon("zap")} Works offline</span>
+          </div>
         </div>
-        <div class="hero-meta">
-          <span>${icon("check-circle")} Free forever</span>
-          <span>${icon("check-circle")} Private by design</span>
-          <span>${icon("check-circle")} Works offline</span>
+        <div class="hero-art" data-parallax="0.055">
+          <span class="hero-disc" aria-hidden="true"></span>
+          <span class="hero-slab slab-a" aria-hidden="true"></span>
+          <span class="hero-slab slab-b" aria-hidden="true"></span>
+          <span class="hero-slab slab-c" aria-hidden="true"></span>
+          <div class="palette-wall" aria-hidden="true">
+            ${columns.map((col) => `<div class="wall-col">${col.map((c) => `<div class="wall-chip" style="background:${c}"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
+          </div>
+          <div class="hero-caption"><span>01</span><strong>${esc(wallPalettes[0].name)}</strong><span>Palette no. 001</span></div>
+          <button class="wall-shuffle" type="button" data-wall-shuffle aria-label="Shuffle the hero colour wall">${icon("shuffle")} Shuffle colours</button>
         </div>
-      </div>
-      <div class="wall-wrap">
-        <div class="palette-wall" aria-hidden="true">
-          ${columns.map((col) => `<div class="wall-col">${col.map((c, i) => `<div class="wall-chip" style="background:${c};animation-delay:${(i * 55)}ms"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
-        </div>
-        <button class="wall-shuffle" type="button" data-wall-shuffle aria-label="Shuffle the hero color wall">${icon("shuffle")} Shuffle colors</button>
       </div>
     </div>
+    <a class="hero-scroll" href="#featured" aria-label="Scroll to featured tools"><span></span>Scroll</a>
   </section>
 
   <div class="stat-strip" aria-label="Palette Studio at a glance">
-    <div class="wrap stat-grid">
+    <div class="wrap wrap-wide stat-grid">
       <div class="stat"><strong>40</strong><span>Focused tools</span></div>
-      <div class="stat"><strong>12</strong><span>Color formats</span></div>
+      <div class="stat"><strong>12</strong><span>Colour models</span></div>
       <div class="stat"><strong>0</strong><span>Uploads to servers</span></div>
       <div class="stat"><strong>100%</strong><span>Browser-based</span></div>
     </div>
   </div>
 
-  <section class="section" id="tools">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow"><span class="dot"></span>The toolkit</span>
-          <h2 style="margin-top:12px">Forty tools, one visual language</h2>
-          <p>Every tool has a real workspace — not a demo. Filter by category or search for the job you need to do.</p>
-        </div>
-        <a class="btn btn-sm" href="/tools/">Open tool index ${icon("arrow-right")}</a>
-      </div>
-      <div class="home-tool-controls">
-        <div class="tool-filters" data-cat-filters role="group" aria-label="Filter tools by category">
-          <button class="chip is-active" type="button" data-cat="all" aria-pressed="true">All 40</button>
-          ${categories.map((c) => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${esc(c.name.replace(" tools", "").replace(" & developer", ""))}</button>`).join("")}
-        </div>
-        <label class="tool-search-field">${icon("search")}<input type="search" placeholder="Search tools…" data-tool-search aria-label="Search tools on this page" /></label>
-      </div>
-      <div class="tool-grid" data-tool-grid>
-        ${TOOLS.map((t, i) => toolCard(t, "reveal", i)).join("")}
-      </div>
-      <div class="empty-state" data-tool-empty hidden>No tool matches that search. Try “gradient”, “contrast” or “image”.</div>
-    </div>
-  </section>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track">${tickerRun}${tickerRun}</div></div>
 
-  <section class="section" style="border-block:1px solid var(--line);background:var(--surface)">
-    <div class="wrap">
-      <div class="section-head">
+  <section class="section editorial-section" id="featured">
+    <div class="wrap wrap-wide">
+      <div class="editorial-head reveal">
         <div>
-          <span class="eyebrow"><span class="dot"></span>Curated</span>
-          <h2 style="margin-top:12px">Palettes that already work together</h2>
-          <p>Forty hand-picked sets with usable contrast and clear roles. Open any palette in the generator and make it yours.</p>
+          <span class="kicker">01 — Featured tools</span>
+          <h2 class="display">Small tools.<br><em>Serious colour.</em></h2>
         </div>
-        <a class="btn btn-sm" href="/tools/explore-palettes/">Explore palettes ${icon("arrow-right")}</a>
+        <p>Four ways into the studio: build a palette, bend a gradient, pull colour from a photograph, then check that every pair holds up.</p>
       </div>
-      <div class="gallery">${gallery.map(paletteCard).join("")}</div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow"><span class="dot"></span>Gradients</span>
-          <h2 style="margin-top:12px">Backgrounds without the guesswork</h2>
-          <p>Copy the CSS, open a gradient in the editor or build a layered mesh background in seconds.</p>
-        </div>
-        <a class="btn btn-sm" href="/tools/gradient-explorer/">Explore gradients ${icon("arrow-right")}</a>
-      </div>
-      <div class="gallery">${gradients.map(gradientCard).join("")}</div>
-    </div>
-  </section>
-
-  <section class="section" style="background:var(--surface);border-block:1px solid var(--line)">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <span class="eyebrow"><span class="dot"></span>Why Palette Studio</span>
-          <h2 style="margin-top:12px">A quieter way to work with color</h2>
-          <p>No ads, no forced accounts and no uploading client work to an unknown server. Just fast tools that respect your attention.</p>
-        </div>
-      </div>
-      <div class="feature-grid">
-        <div class="feature"><span class="tile">${icon("shield")}</span><h3>Private by default</h3><p>Palettes, images and preferences stay in your browser. Image tools never send a byte over the network.</p><a href="/tools/image-palette/">Try image extraction ${icon("arrow-right")}</a></div>
-        <div class="feature"><span class="tile">${icon("code")}</span><h3>Production exports</h3><p>CSS, SCSS, JSON, TypeScript, Tailwind v3/v4, Android XML, Flutter, SwiftUI, SVG, PNG, PDF and ASE.</p><a href="/tools/design-tokens/">Build design tokens ${icon("arrow-right")}</a></div>
-        <div class="feature"><span class="tile">${icon("eye")}</span><h3>Accessibility built in</h3><p>WCAG 2.2 contrast, color-vision simulation and palette audits are first-class tools, not afterthoughts.</p><a href="/tools/palette-accessibility/">Audit a palette ${icon("arrow-right")}</a></div>
-        <div class="feature"><span class="tile">${icon("layers")}</span><h3>One coherent studio</h3><p>Colors move between the generator, visualizer, gradients and exports without retyping a hex code.</p><a href="/tools/palette-visualizer/">Open the visualizer ${icon("arrow-right")}</a></div>
-        <div class="feature"><span class="tile">${icon("zap")}</span><h3>Fast and offline</h3><p>Installable PWA with a service worker. The core workspace opens without a connection.</p><a href="/tools/text-palette/">Try text palettes ${icon("arrow-right")}</a></div>
-        <div class="feature"><span class="tile">${icon("sparkles")}</span><h3>Honest “AI”</h3><p>The word-to-palette tool is a transparent rule-based engine, clearly labelled. No hidden model, no API key.</p><a href="/tools/ai-palette-generator/">How it works ${icon("arrow-right")}</a></div>
+      <div class="featured-grid">
+        ${featuredToolCard(featured[0], { large: true, index: 0, visual: featuredBars(wallPalettes[0].colors), note: "Colour is a language. Learn to speak it." })}
+        ${featuredToolCard(featured[1], { index: 1, visual: gradientVisual, swatches: [firstGradient.from, firstGradient.to] })}
+        ${featuredToolCard(featured[2], { index: 2, visual: featuredBars(gallery[0].colors), swatches: gallery[0].colors.slice(0, 4) })}
+        ${featuredToolCard(featured[3], { index: 3, visual: contrastVisual, swatches: ["#151412", "#fbf9f3", "#c2401d"] })}
       </div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="section-head">
+  <section class="section editorial-section collections">
+    <div class="wrap wrap-wide">
+      <div class="editorial-head reveal">
         <div>
-          <span class="eyebrow"><span class="dot"></span>How it fits together</span>
-          <h2 style="margin-top:12px">From a single color to a shipped system</h2>
+          <span class="kicker">02 — Collections</span>
+          <h2 class="display">Six ways to<br><em>think in colour.</em></h2>
+        </div>
+        <p>Every tool belongs to a clear job. Browse a collection, then open the exact workspace you need without hunting through a menu.</p>
+      </div>
+      <div class="collections-grid">
+        ${categories.map((c, i) => collectionCard(c, i, TOOLS.filter((t) => t.category === c.id).length)).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section editorial-section lab" id="lab">
+    <div class="wrap wrap-wide">
+      <div class="lab-grid">
+        <div class="lab-copy reveal">
+          <span class="kicker">03 — Colour lab</span>
+          <h2 class="display">A palette is a<br><em>temperament.</em></h2>
+          <p>Choose a mood and watch the room change. Each set is a real, hand-tuned palette from the studio. Copy the hex values, or send the whole palette into the generator.</p>
+          <div class="lab-controls" role="group" aria-label="Choose a palette mood">
+            ${labSets.map((s, i) => `<button class="lab-btn${i === 0 ? " is-active" : ""}" type="button" data-lab data-colors="${s.palette.colors.join(",")}" data-name="${esc(s.palette.name)}" data-note="${esc(s.note)}" aria-pressed="${i === 0}"><i style="--sw:${s.palette.colors[1]}"></i>${esc(s.label)}</button>`).join("")}
+          </div>
+          <div class="lab-actions">
+            <a class="btn" data-lab-open href="/tools/color-palette-generator/#palette=${firstLab.colors.map((c) => c.slice(1)).join("-")}">Open this palette ${icon("arrow-up-right")}</a>
+            <span class="lab-note"><span data-lab-count>${firstLab.colors.length} colours</span> · <span data-lab-caption>${esc(firstLab.name)}</span></span>
+          </div>
+        </div>
+        <div class="lab-stage reveal" data-lab-stage style="--c1:${firstLab.colors[0]};--c2:${firstLab.colors[1]};--c3:${firstLab.colors[2]};--c4:${firstLab.colors[3]};--c5:${firstLab.colors[4] || firstLab.colors[0]};--lab-ink:${inkFor(firstLab.colors[0])}">
+          <span class="lab-word" aria-hidden="true">Colour<br>study</span>
+          <div class="lab-meta"><span data-lab-mood>${esc(labSets[0].label)}</span><span data-lab-name>${esc(firstLab.name)}</span></div>
+          <div class="lab-chips" data-lab-chips>${firstLab.colors.map((c) => `<code>${c.toUpperCase()}</code>`).join("")}</div>
+          <div class="lab-stack" aria-hidden="true">${firstLab.colors.map((c) => `<span style="--c:${c}"></span>`).join("")}</div>
         </div>
       </div>
-      <div class="tool-copy">
+    </div>
+  </section>
+
+  <section class="section editorial-section inspiration" id="inspiration">
+    <div class="wrap wrap-wide">
+      <div class="editorial-head reveal">
         <div>
+          <span class="kicker">04 — Inspiration</span>
+          <h2 class="display">Colour,<br><em>arranged.</em></h2>
+        </div>
+        <p>Curated palettes and gradients that already work together. Open any set in the generator, or copy a background straight into your CSS.</p>
+      </div>
+      <div class="inspiration-split">
+        <div class="inspiration-block reveal">
+          <div class="inspiration-label"><h3>Palettes</h3><a href="/tools/explore-palettes/">All palettes ${icon("arrow-right")}</a></div>
+          <div class="mosaic">${gallery.map(paletteCard).join("")}</div>
+        </div>
+        <div class="inspiration-block reveal">
+          <div class="inspiration-label"><h3>Gradients</h3><a href="/tools/gradient-explorer/">All gradients ${icon("arrow-right")}</a></div>
+          <div class="gallery">${gradients.map(gradientCard).join("")}</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section editorial-section directory" id="tools">
+    <div class="wrap wrap-wide">
+      <div class="editorial-head reveal">
+        <div>
+          <span class="kicker">05 — Directory</span>
+          <h2 class="display">The complete<br><em>directory.</em></h2>
+        </div>
+        <p>Forty working tools, six collections. Filter by category or search for the job — every card opens a real workspace, not a demo.</p>
+      </div>
+      <div class="directory-shell">
+        <div class="directory-meta">
+          <span class="directory-count">40 tools · 6 collections · 0 accounts</span>
+          <a class="btn btn-sm" href="/tools/">Open the index ${icon("arrow-up-right")}</a>
+        </div>
+        <div class="home-tool-controls">
+          <div class="tool-filters" data-cat-filters role="group" aria-label="Filter tools by category">
+            <button class="chip is-active" type="button" data-cat="all" aria-pressed="true">All 40</button>
+            ${categories.map((c) => `<button class="chip" type="button" data-cat="${c.id}" aria-pressed="false">${esc(CATEGORY_LABEL[c.id] || c.name)}</button>`).join("")}
+          </div>
+          <label class="tool-search-field">${icon("search")}<input type="search" placeholder="Search 40 tools…" data-tool-search aria-label="Search tools on this page" /></label>
+        </div>
+        <div class="tool-grid" data-tool-grid>
+          ${TOOLS.map((t, i) => toolCard(t, "reveal", i, i === 0 ? D.PALETTES[0].colors : null)).join("")}
+        </div>
+        <div class="empty-state" data-tool-empty hidden>No tool matches that search. Try “gradient”, “contrast” or “image”.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section editorial-section manifesto" id="studio">
+    <div class="wrap wrap-wide">
+      <div class="manifesto-grid">
+        <div class="reveal">
+          <span class="kicker">06 — The studio</span>
+          <p class="manifesto-statement" style="margin-top:16px">Colour should be <em>free</em>, private and a little <em>playful.</em></p>
+          <div class="manifesto-stats">
+            <div class="manifesto-stat"><strong>40</strong><span>Working tools</span></div>
+            <div class="manifesto-stat"><strong>12</strong><span>Colour models</span></div>
+            <div class="manifesto-stat"><strong>100%</strong><span>On your device</span></div>
+            <div class="manifesto-stat"><strong>0</strong><span>Accounts or ads</span></div>
+          </div>
+        </div>
+        <div class="manifesto-copy reveal">
           <p>${HOME_SEO}</p>
           <p>Palette Studio is deliberately made of small, focused pages rather than one overloaded app. Each tool has its own URL, its own explanation and its own export path, so you can bookmark the exact workflow you use. The <a href="/library/">library</a> keeps saved palettes, gradients and recent tools on your device, with JSON backup and restore when you change browsers.</p>
-          <p>All color math is implemented in plain JavaScript: sRGB conversion, CIELAB, OKLab, OKLCH, WCAG relative luminance and Machado color-vision matrices. The source is public and the site ships without a backend, a framework runtime or third-party analytics.</p>
-        </div>
-        <div class="info-card">
-          <h3>Start here</h3>
-          <dl>
-            <div><dt>New to palettes</dt><dd><a href="/tools/color-palette-generator/">Generator</a></dd></div>
-            <div><dt>Need one color</dt><dd><a href="/tools/color-picker/">Picker</a></dd></div>
-            <div><dt>Have an image</dt><dd><a href="/tools/image-palette/">Image palette</a></dd></div>
-            <div><dt>Checking a11y</dt><dd><a href="/tools/contrast-checker/">Contrast</a></dd></div>
-            <div><dt>Shipping code</dt><dd><a href="/tools/design-tokens/">Tokens</a></dd></div>
-          </dl>
+          <p>All colour maths is implemented in plain JavaScript: sRGB conversion, CIELAB, OKLab, OKLCH, WCAG relative luminance and Machado colour-vision matrices. The source is public and the site ships without a backend, a framework runtime or third-party analytics.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" style="border-top:1px solid var(--line);background:var(--surface)">
-    <div class="wrap">
-      <div class="section-head">
+  <section class="section editorial-section questions" id="questions">
+    <div class="wrap wrap-wide">
+      <div class="questions-grid">
+        <div class="reveal">
+          <span class="kicker">07 — Questions</span>
+          <h2 class="display" style="margin-top:16px">Good to<br><em>know.</em></h2>
+          <p style="color:var(--muted);margin-top:18px;max-width:34ch;font-size:0.94rem">The short answers to the things people ask before they start working.</p>
+        </div>
+        <div class="faq reveal">
+          ${HOME_FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" id="start">
+    <div class="wrap wrap-wide">
+      <div class="closing-card reveal">
         <div>
-          <span class="eyebrow"><span class="dot"></span>Questions</span>
-          <h2 style="margin-top:12px">Good to know</h2>
+          <span class="kicker">08 — Ready when you are</span>
+          <h2 style="margin-top:16px">Make the next palette <em>in your browser.</em></h2>
+          <p style="color:var(--muted);margin-top:14px;max-width:52ch">No account, no credit card, no upload. Pick a tool and start working.</p>
         </div>
-      </div>
-      <div class="faq">
-        ${HOME_FAQ.map(([q, a], i) => `<details${i === 0 ? " open" : ""}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}
-      </div>
-    </div>
-  </section>
-
-  <section class="section">
-    <div class="wrap cta-band">
-      <div>
-        <span class="eyebrow"><span class="dot"></span>Ready when you are</span>
-        <h2 style="margin-top:12px">Make the next palette in your browser.</h2>
-        <p style="color:var(--muted);margin-top:8px;max-width:56ch">No account, no credit card, no upload. Pick a tool and start working.</p>
-      </div>
-      <div class="inline">
-        <a class="btn btn-primary btn-lg" href="/tools/color-palette-generator/">${icon("palette")} Generate a palette</a>
-        <a class="btn btn-lg" href="/library/">${icon("heart")} Open library</a>
+        <div class="closing-actions">
+          <a class="btn btn-primary btn-lg" data-magnetic href="/tools/color-palette-generator/">${icon("palette")} Generate a palette</a>
+          <a class="btn btn-lg" data-magnetic href="/library/">${icon("heart")} Open library</a>
+        </div>
       </div>
     </div>
   </section>
@@ -724,7 +891,7 @@ Sitemap: ${SITE.url}/sitemap.xml
 
   const assets = [
     "/", "/tools/", "/library/", "/404.html",
-    "/styles/tokens.css", "/styles/site.css", "/styles/tools.css",
+    "/styles/tokens.css", "/styles/site.css", "/styles/tools.css", "/styles/editorial.css",
     "/color.js", "/palette.js", "/js/data.js", "/js/studio-core.js",
     "/js/shell.mjs", "/js/tool-meta.mjs", "/js/tool-page.mjs", "/js/home.mjs",
     "/js/tools-index.mjs", "/js/library.mjs", "/js/pwa.js", "/js/db.mjs",
