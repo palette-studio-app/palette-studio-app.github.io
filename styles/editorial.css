@@ -61,7 +61,7 @@
   grid-template-columns: minmax(0, 1.04fr) minmax(330px, 0.96fr);
   gap: clamp(30px, 5vw, 78px); align-items: center;
 }
-.hero-copy { position: relative; z-index: 2; }
+.hero-copy { position: relative; z-index: 2; min-width: 0; }
 .hero-kicker { display: flex; align-items: center; gap: 12px; color: var(--muted); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; }
 .hero-kicker .dot {
   width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
@@ -129,6 +129,60 @@
   background: var(--surface); border-color: var(--line);
   box-shadow: var(--shadow-sm);
 }
+
+/* live studio clock — sits on the colour composition like a watch face */
+.hero-clock {
+  position: absolute; z-index: 4; top: 3%; right: 3%;
+  width: clamp(138px, 16vw, 186px); aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 13%, transparent);
+  box-shadow: 0 24px 50px -26px rgba(21, 20, 18, 0.5), inset 0 0 0 7px color-mix(in srgb, var(--surface) 48%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--font-mono);
+}
+.hero-clock::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+  background: conic-gradient(from -90deg,
+    var(--accent) calc(var(--clock-progress, 0) * 360deg),
+    color-mix(in srgb, var(--ink) 12%, transparent) 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.hero-clock-inner {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  width: 100%; padding: 14%;
+}
+.hero-clock-inner > * { flex: none; }
+.hero-clock-label {
+  font-size: clamp(0.44rem, 0.58vw, 0.54rem); letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--muted); line-height: 1;
+}
+.hero-clock-time {
+  font-size: clamp(1.02rem, 1.65vw, 1.42rem); font-weight: 600; line-height: 1;
+  letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+}
+.hero-clock-date {
+  font-size: clamp(0.5rem, 0.66vw, 0.62rem); color: var(--ink-2); line-height: 1.35;
+  white-space: nowrap;
+}
+.hero-clock-zone {
+  max-width: 100%; font-size: clamp(0.46rem, 0.6vw, 0.56rem);
+  letter-spacing: 0.03em; color: var(--ink-2); line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hero-clock-offset {
+  max-width: 100%; font-size: clamp(0.46rem, 0.6vw, 0.56rem);
+  letter-spacing: 0.06em; color: var(--muted); line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .hero-art .palette-wall {
   position: relative; z-index: 2; width: min(100%, 520px);
   grid-template-columns: repeat(4, 1fr); gap: clamp(7px, 1vw, 12px);
@@ -183,10 +237,21 @@
   .hero-art { order: 2; width: 100%; max-width: 540px; margin-inline: auto; min-height: clamp(330px, 82vw, 480px); }
   .hero-scroll { display: none; }
 }
+@media (max-width: 760px) {
+  /* Keep the clock clear of the fixed menu orb at the bottom-right. */
+  .hero-clock { left: 0; right: auto; }
+}
 @media (max-width: 620px) {
-  .hero-title { font-size: clamp(2.5rem, 12.6vw, 4.2rem); }
+  .hero-title { font-size: min(12.2vw, 4.2rem); }
   .hero-kicker { font-size: 0.6rem; }
   .hero-art { min-height: clamp(300px, 96vw, 400px); }
+  .hero-clock { width: 124px; top: 0; right: 0; }
+  .hero-clock-inner { gap: 2px; padding: 10%; }
+  .hero-clock-label { font-size: 0.42rem; letter-spacing: 0.16em; }
+  .hero-clock-time { font-size: 1rem; }
+  .hero-clock-date { font-size: 0.48rem; }
+  .hero-clock-zone { font-size: 0.42rem; letter-spacing: 0.02em; }
+  .hero-clock-offset { font-size: 0.42rem; }
   .hero-art .wall-chip span { font-size: 0.52rem; }
   .hero-art .wall-shuffle { right: auto; left: 0; bottom: 0; }
   .hero-caption { display: none; }

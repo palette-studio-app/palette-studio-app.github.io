@@ -45,6 +45,49 @@ function recolourWall() {
   StudioUI.toast("Wall recoloured");
 }
 
+/* Live studio clock: local time, date and IANA time zone. */
+const clock = document.querySelector("[data-clock]");
+if (clock) {
+  const timeEl = clock.querySelector("[data-clock-time]");
+  const dateEl = clock.querySelector("[data-clock-date]");
+  const zoneEl = clock.querySelector("[data-clock-zone]");
+  const offsetEl = clock.querySelector("[data-clock-offset]");
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Local";
+  const timeFmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  const dateFmt = new Intl.DateTimeFormat("en-GB", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+  const offsetFmt = new Intl.DateTimeFormat("en-GB", { timeZoneName: "short" });
+  let clockTimer = null;
+
+  const tickClock = () => {
+    const now = new Date();
+    if (timeEl) {
+      timeEl.textContent = timeFmt.format(now);
+      timeEl.setAttribute("datetime", now.toISOString());
+    }
+    if (dateEl) dateEl.textContent = dateFmt.format(now);
+    if (zoneEl) {
+      const part = offsetFmt.formatToParts(now).find((item) => item.type === "timeZoneName");
+      const offset = part ? part.value : "";
+      zoneEl.textContent = zone;
+      if (offsetEl) offsetEl.textContent = offset || "Local";
+      zoneEl.title = offset ? `${zone} (${offset})` : zone;
+    }
+    clock.style.setProperty("--clock-progress", String((now.getSeconds() + now.getMilliseconds() / 1000) / 60));
+  };
+
+  tickClock();
+  clockTimer = setInterval(tickClock, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    } else if (!clockTimer) {
+      tickClock();
+      clockTimer = setInterval(tickClock, 1000);
+    }
+  });
+}
+
 /* Colour lab: swap the stage variables from a curated palette. */
 function inkFor(hex) {
   const raw = String(hex || "").replace("#", "");
