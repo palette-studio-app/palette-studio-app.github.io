@@ -77,7 +77,7 @@
   color: var(--ink);
   max-width: 100%;
 }
-.hero-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
+.hero-line { display: block; overflow: hidden; padding-bottom: 0.32em; margin-bottom: -0.26em; }
 .hero-word { display: inline-block; transform: translateY(0.55em); animation: wordRise 820ms var(--ease-out) both; }
 .hero-line:nth-child(2) .hero-word { animation-delay: 80ms; }
 .hero-line:nth-child(3) .hero-word { animation-delay: 160ms; }
@@ -133,8 +133,7 @@
 /* live studio clock — sits on the colour composition like a watch face */
 .hero-clock {
   position: absolute; z-index: 4; top: 3%; right: 3%;
-  width: clamp(138px, 16vw, 186px); aspect-ratio: 1;
-  border-radius: 50%;
+  width: clamp(138px, 16vw, 186px); aspect-ratio: 1;  border-radius: 50%;
   display: grid; place-items: center;
   background: var(--surface);
   background: color-mix(in srgb, var(--surface) 90%, transparent);
@@ -145,6 +144,8 @@
   text-align: center;
   font-family: var(--font-mono);
 }
+.hero-clock-top { display: none; }
+.hero-editorial .wrap { position: relative; }
 .hero-clock::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
   background: conic-gradient(from -90deg,
@@ -238,14 +239,19 @@
   .hero-scroll { display: none; }
 }
 @media (max-width: 760px) {
-  /* Keep the clock clear of the fixed menu orb at the bottom-right. */
-  .hero-clock { left: 0; right: auto; }
+  /* Keep the in-art clock clear of the fixed menu orb. */
+  .hero-clock-inline { left: 0; right: auto; }
+}
+@media (min-width: 621px) {
+  /* The clock sits in the open top-right of the hero, not over the colour wall. */
+  .hero-clock-top { display: grid; top: 0; right: var(--gutter); left: auto; width: clamp(150px, 17vw, 206px); }
+  .hero-art .hero-clock-inline { display: none; }
 }
 @media (max-width: 620px) {
   .hero-title { font-size: min(12.2vw, 4.2rem); }
   .hero-kicker { font-size: 0.6rem; }
   .hero-art { min-height: clamp(300px, 96vw, 400px); }
-  .hero-clock { width: 124px; top: 0; right: 0; }
+  .hero-clock-inline { width: 124px; top: 0; right: 0; }
   .hero-clock-inner { gap: 2px; padding: 10%; }
   .hero-clock-label { font-size: 0.42rem; letter-spacing: 0.16em; }
   .hero-clock-time { font-size: 1rem; }

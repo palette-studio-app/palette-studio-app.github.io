@@ -297,6 +297,18 @@ function collectionCard(c, index, count) {
 }
 
 /* ---------- homepage ---------- */
+function clockFace(variant = "") {
+  return `<div class="hero-clock${variant ? " " + variant : ""}" data-clock role="group" aria-label="Local date and time">
+            <div class="hero-clock-inner">
+              <span class="hero-clock-label">Studio time</span>
+              <time class="hero-clock-time" data-clock-time>--:--:--</time>
+              <span class="hero-clock-date" data-clock-date>Local date</span>
+              <span class="hero-clock-zone" data-clock-zone>Time zone</span>
+              <span class="hero-clock-offset" data-clock-offset>UTC</span>
+            </div>
+          </div>`;
+}
+
 function buildHome() {
   const wallPalettes = D.PALETTES.slice(0, 6);
   const wallColors = [];
@@ -368,15 +380,7 @@ ${header("/")}
           <span class="hero-slab slab-a" aria-hidden="true"></span>
           <span class="hero-slab slab-b" aria-hidden="true"></span>
           <span class="hero-slab slab-c" aria-hidden="true"></span>
-          <div class="hero-clock" data-clock role="group" aria-label="Local date and time">
-            <div class="hero-clock-inner">
-              <span class="hero-clock-label">Studio time</span>
-              <time class="hero-clock-time" data-clock-time>--:--:--</time>
-              <span class="hero-clock-date" data-clock-date>Local date</span>
-              <span class="hero-clock-zone" data-clock-zone>Time zone</span>
-              <span class="hero-clock-offset" data-clock-offset>UTC</span>
-            </div>
-          </div>
+          ${clockFace("hero-clock-inline")}
           <div class="palette-wall" aria-hidden="true">
             ${columns.map((col) => `<div class="wall-col">${col.map((c) => `<div class="wall-chip" style="background:${c}"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
           </div>
@@ -384,6 +388,7 @@ ${header("/")}
           <button class="wall-shuffle" type="button" data-wall-shuffle aria-label="Shuffle the hero colour wall">${icon("shuffle")} Shuffle colours</button>
         </div>
       </div>
+      ${clockFace("hero-clock-top")}
     </div>
     <a class="hero-scroll" href="#featured" aria-label="Scroll to featured tools"><span></span>Scroll</a>
   </section>
