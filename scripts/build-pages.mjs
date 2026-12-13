@@ -298,9 +298,9 @@ function collectionCard(c, index, count) {
 
 /* ---------- homepage ---------- */
 function clockFace(variant = "") {
-  return `<div class="hero-clock${variant ? " " + variant : ""}" data-clock role="group" aria-label="Local date and time">
-            <div class="hero-clock-inner">
-              <span class="hero-clock-label">Studio time</span>
+  return `<div class="hero-clock${variant ? " " + variant : ""}" data-clock role="group" aria-label="Studio clock: local time, date and time zone">
+            <div class="hero-clock-inner" aria-live="off">
+              <span class="hero-clock-label" aria-hidden="true">Studio time</span>
               <time class="hero-clock-time" data-clock-time>--:--:--</time>
               <span class="hero-clock-date" data-clock-date>Local date</span>
               <span class="hero-clock-zone" data-clock-zone>Time zone</span>
@@ -375,6 +375,7 @@ ${header("/")}
             <span>${icon("zap")} Works offline</span>
           </div>
         </div>
+        ${clockFace("hero-clock-top")}
         <div class="hero-art" data-parallax="0.055">
           <span class="hero-disc" aria-hidden="true"></span>
           <span class="hero-slab slab-a" aria-hidden="true"></span>
@@ -387,7 +388,6 @@ ${header("/")}
           <button class="wall-shuffle" type="button" data-wall-shuffle aria-label="Shuffle the hero colour wall">${icon("shuffle")} Shuffle colours</button>
         </div>
       </div>
-      ${clockFace("hero-clock-top")}
     </div>
     <a class="hero-scroll" href="#featured" aria-label="Scroll to featured tools"><span></span>Scroll</a>
   </section>

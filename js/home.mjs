@@ -83,14 +83,21 @@ if (clockFaces.length) {
   };
 
   tickClock();
-  clockTimer = setInterval(tickClock, 1000);
+  const scheduleClock = () => {
+    /* Align ticks to the next second boundary so the display cannot drift. */
+    clockTimer = setTimeout(() => {
+      tickClock();
+      scheduleClock();
+    }, 1000 - (Date.now() % 1000));
+  };
+  scheduleClock();
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
-      clearInterval(clockTimer);
+      clearTimeout(clockTimer);
       clockTimer = null;
     } else if (!clockTimer) {
       tickClock();
-      clockTimer = setInterval(tickClock, 1000);
+      scheduleClock();
     }
   });
 }
