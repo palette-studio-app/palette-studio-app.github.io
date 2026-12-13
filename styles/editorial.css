@@ -144,7 +144,7 @@
   text-align: center;
   font-family: var(--font-mono);
 }
-.hero-clock-top { display: none; }
+.hero-clock-top { top: clamp(8px, 4vw, 56px); right: var(--gutter); left: auto; width: clamp(138px, 16vw, 186px); }
 .hero-editorial .wrap { position: relative; }
 .hero-clock::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
@@ -239,25 +239,27 @@
   .hero-scroll { display: none; }
 }
 @media (max-width: 760px) {
-  /* Keep the in-art clock clear of the fixed menu orb. */
-  .hero-clock-inline { left: 0; right: auto; }
+  /* Compact face beside the headline, clear of the fixed menu orb. */
+  .hero-clock-top { width: 100px; top: 8px; right: var(--gutter); }
+  .hero-clock-inner { gap: 2px; padding: 10%; }
+  .hero-clock-label { display: none; }
+  .hero-clock-time { font-size: 1rem; }
+  .hero-clock-date { font-size: 0.46rem; }
+  .hero-clock-zone { font-size: 0.42rem; letter-spacing: 0.02em; }
+  .hero-clock-offset { font-size: 0.42rem; }
+  .hero-kicker .rule, .hero-kicker .kicker-tail { display: none; }
 }
-@media (min-width: 621px) {
-  /* The clock sits in the open top-right of the hero, not over the colour wall. */
-  .hero-clock-top { display: grid; top: 0; right: var(--gutter); left: auto; width: clamp(150px, 17vw, 206px); }
-  .hero-art .hero-clock-inline { display: none; }
+@media (max-width: 380px) {
+  /* Keep the face clear of the wrapped kicker and the third headline line. */
+  .hero-clock-top { width: 86px; top: 6px; }
+  .hero-clock-time { font-size: 0.86rem; }
+  .hero-clock-date { font-size: 0.42rem; }
+  .hero-clock-zone, .hero-clock-offset { font-size: 0.38rem; }
 }
 @media (max-width: 620px) {
   .hero-title { font-size: min(12.2vw, 4.2rem); }
   .hero-kicker { font-size: 0.6rem; }
   .hero-art { min-height: clamp(300px, 96vw, 400px); }
-  .hero-clock-inline { width: 124px; top: 0; right: 0; }
-  .hero-clock-inner { gap: 2px; padding: 10%; }
-  .hero-clock-label { font-size: 0.42rem; letter-spacing: 0.16em; }
-  .hero-clock-time { font-size: 1rem; }
-  .hero-clock-date { font-size: 0.48rem; }
-  .hero-clock-zone { font-size: 0.42rem; letter-spacing: 0.02em; }
-  .hero-clock-offset { font-size: 0.42rem; }
   .hero-art .wall-chip span { font-size: 0.52rem; }
   .hero-art .wall-shuffle { right: auto; left: 0; bottom: 0; }
   .hero-caption { display: none; }

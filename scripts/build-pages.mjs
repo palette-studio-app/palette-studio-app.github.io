@@ -358,7 +358,7 @@ ${header("/")}
     <div class="wrap wrap-wide">
       <div class="hero-editorial-grid">
         <div class="hero-copy">
-          <p class="hero-kicker"><span class="dot"></span> Independent colour studio <span class="rule"></span> 40 tools</p>
+          <p class="hero-kicker"><span class="dot"></span> Independent colour studio <span class="rule"></span> <span class="kicker-tail">40 tools</span></p>
           <h1 class="hero-title" id="heroTitle" aria-label="Colour beyond imagination.">
             <span class="hero-line"><span class="hero-word">Colour</span></span>
             <span class="hero-line"><span class="hero-word"><em>beyond</em></span></span>
@@ -380,7 +380,6 @@ ${header("/")}
           <span class="hero-slab slab-a" aria-hidden="true"></span>
           <span class="hero-slab slab-b" aria-hidden="true"></span>
           <span class="hero-slab slab-c" aria-hidden="true"></span>
-          ${clockFace("hero-clock-inline")}
           <div class="palette-wall" aria-hidden="true">
             ${columns.map((col) => `<div class="wall-col">${col.map((c) => `<div class="wall-chip" style="background:${c}"><span>${c.toUpperCase()}</span></div>`).join("")}</div>`).join("")}
           </div>
